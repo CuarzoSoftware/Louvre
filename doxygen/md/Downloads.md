@@ -5,7 +5,6 @@
 Pre-built binaries and packages are provided for the following distributions. Please be aware that their versions may not always match the latest Louvre release.
 
 * **Arch** : [louvre](https://aur.archlinux.org/packages/louvre) - *Thanks to [@TrialnError](https://aur.archlinux.org/account/TrialnError)*.
-* **Fedora** : [cuarzo-louvre](https://copr.fedorainfracloud.org/coprs/cuarzo/software/) - *By [Cuarzo Software](https://github.com/CuarzoSoftware) (always up to date)*.
 * **NixOS** : [louvre](https://search.nixos.org/packages?channel=unstable&show=louvre&from=0&size=50&sort=relevance&type=packages&query=louvre) - *Thanks to [Marco Rebhan](https://github.com/2xsaiko)*.
 
 ## Manual Building
@@ -13,7 +12,6 @@ Pre-built binaries and packages are provided for the following distributions. Pl
 Louvre relies on the following libraries:
 
 * **wayland-server** >= 1.20.0
-* **gl** >= 1.2
 * **egl** >= 1.5
 * **glesv2** >= 3.2
 * **libdrm** >= 2.4.113
