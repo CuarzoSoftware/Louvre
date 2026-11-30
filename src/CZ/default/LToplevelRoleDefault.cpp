@@ -13,6 +13,7 @@
 #include <CZ/Louvre/Seat/LSeat.h>
 #include <CZ/Louvre/Seat/LOutput.h>
 #include <CZ/Louvre/Cursor/LCursor.h>
+#include <unistd.h>
 
 using namespace CZ;
 

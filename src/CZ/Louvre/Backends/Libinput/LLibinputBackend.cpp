@@ -28,6 +28,7 @@
 
 #include <CZ/Core/CZInputDevice.h>
 #include <CZ/Core/CZCore.h>
+#include <unistd.h>
 
 using namespace CZ;
 

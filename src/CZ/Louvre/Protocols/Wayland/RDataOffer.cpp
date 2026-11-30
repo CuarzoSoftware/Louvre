@@ -6,6 +6,7 @@
 #include <sys/poll.h>
 #include <sys/sendfile.h>
 #include <fcntl.h>
+#include <unistd.h>
 
 using namespace CZ;
 using namespace CZ::Protocols::Wayland;

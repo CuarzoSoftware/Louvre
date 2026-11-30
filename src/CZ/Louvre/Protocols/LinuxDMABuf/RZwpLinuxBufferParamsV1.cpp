@@ -5,6 +5,7 @@
 #include <CZ/Louvre/LClient.h>
 #include <CZ/Ream/RCore.h>
 #include <CZ/Core/CZBitset.h>
+#include <unistd.h>
 
 using namespace CZ::Protocols::LinuxDMABuf;
 

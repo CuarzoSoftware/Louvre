@@ -31,6 +31,7 @@
 #include <cstring>
 #include <CZ/Louvre/LCompositor.h>
 #include <wayland-client-core.h>
+#include <unistd.h>
 
 using namespace CZ;
 

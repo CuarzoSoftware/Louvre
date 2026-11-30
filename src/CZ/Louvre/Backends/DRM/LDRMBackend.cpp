@@ -14,6 +14,7 @@
 #include <CZ/SRM/SRMCrtc.h>
 #include <CZ/SRM/SRMLease.h>
 #include <CZ/Core/Utils/CZVectorUtils.h>
+#include <unistd.h>
 
 using namespace CZ;
 

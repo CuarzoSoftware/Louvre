@@ -6,6 +6,7 @@
 #include <CZ/Ream/RGammaLUT.h>
 #include <CZ/Core/Utils/CZVectorUtils.h>
 #include <fcntl.h>
+#include <unistd.h>
 
 using namespace CZ::Protocols::GammaControl;
 

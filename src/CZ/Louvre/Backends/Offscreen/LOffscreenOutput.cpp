@@ -5,6 +5,7 @@
 #include <CZ/Louvre/LLog.h>
 #include <CZ/Ream/RImage.h>
 #include <CZ/Ream/RCore.h>
+#include <unistd.h>
 
 using namespace CZ;
 
