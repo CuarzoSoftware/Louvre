@@ -11,6 +11,8 @@
 #include <CZ/Core/CZWeak.h>
 #include <atomic>
 #include <deque>
+#include <mutex>
+#include <unordered_map>
 #include <future>
 #include <list>
 #include <mutex>
@@ -132,6 +134,41 @@ LPRIVATE_CLASS_NO_COPY(LOutput)
     void backendUninitializeGL();
     void backendPresented(const CZPresentationTime &info) noexcept;
     void backendDiscarded(UInt64 paintEventId) noexcept;
+
+    /* Direct scanout (LOutput::scanout()) */
+
+    // From any thread: queued, handled by handleScanoutEvents()
+    void backendScanoutReleased(UInt64 id) noexcept;
+    void backendScanoutFailed(UInt64 id, int error) noexcept;
+
+    // With the compositor locked: releases the buffers no longer read, blacklists the failed ones
+    void handleScanoutEvents() noexcept;
+
+    LScanoutResult tryScanout(LSurface *surface) noexcept;
+
+    // What Louvre checks before asking the backend (see LOutput::checkScanout())
+    LScanoutResult scanoutChecks(LSurface *surface, LDMABuffer **outBuffer = nullptr, SkRect *outSrc = nullptr) noexcept;
+
+    // A buffer presented directly, until the backend releases it (by scanout id). Under the compositor lock.
+    struct ScanoutHold
+    {
+        std::shared_ptr<RImage> image;
+        CZWeak<LDMABuffer> buffer;
+    };
+    std::unordered_map<UInt64, ScanoutHold> scanoutHolds;
+    UInt64 scanoutSerial { 0 };
+
+    std::mutex scanoutEventsMutex;
+    std::vector<UInt64> scanoutReleasedQueue, scanoutFailedQueue;
+
+    // dma-buf feedback suggesting buffers this output can present directly (see LSurface::setScanoutFeedbackOutput())
+    std::shared_ptr<LDMAFeedback> scanoutFeedback() noexcept;
+    std::shared_ptr<LDMAFeedback> cachedScanoutFeedback;
+    bool scanoutFeedbackBuilt { false };
+
+    CZWeak<LSurface> scanoutSurface; // Presented directly by the last paintGL()
+    bool scannedOut { false };       // In the current paintGL()
+    LScanoutResult lastScanoutResult { LScanoutResult::Unsupported };
     void updateRect();
     void updateGlobals();
 

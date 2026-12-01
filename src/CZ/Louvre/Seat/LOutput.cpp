@@ -47,6 +47,27 @@ LSessionLockRole *LOutput::sessionLockRole() const noexcept
     return imp()->sessionLockRole;
 }
 
+LScanoutResult LOutput::scanout(LSurface *surface) noexcept
+{
+    imp()->lastScanoutResult = imp()->tryScanout(surface);
+    return imp()->lastScanoutResult;
+}
+
+LScanoutResult LOutput::checkScanout(LSurface *surface) noexcept
+{
+    return imp()->scanoutChecks(surface);
+}
+
+LSurface *LOutput::scanoutSurface() const noexcept
+{
+    return imp()->scanoutSurface;
+}
+
+LScanoutResult LOutput::lastScanoutResult() const noexcept
+{
+    return imp()->lastScanoutResult;
+}
+
 bool LOutput::needsFullRepaint() const noexcept
 {
     return imp()->stateFlags.has(LOutput::LOutputPrivate::NeedsFullRepaint);

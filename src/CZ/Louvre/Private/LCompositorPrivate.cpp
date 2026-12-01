@@ -509,6 +509,34 @@ void LCompositor::LCompositorPrivate::dispatchPresentationTimeEvents() noexcept
     }
 }
 
+void LCompositor::LCompositorPrivate::scanoutUnhold(RImage *image) noexcept
+{
+    auto it { scanoutImageHolds.find(image) };
+
+    if (it == scanoutImageHolds.end() || --it->second > 0)
+        return;
+
+    scanoutImageHolds.erase(it);
+
+    // No longer read by any display: release the buffers whose release was deferred
+    for (auto buf = scanoutDeferredBuffers.begin(); buf != scanoutDeferredBuffers.end();)
+    {
+        if (buf->weakImage.lock().get() == image)
+        {
+            buf->release();
+            buf = scanoutDeferredBuffers.erase(buf);
+        }
+        else
+            buf++;
+    }
+}
+
+void LCompositor::LCompositorPrivate::handleScanoutEvents() noexcept
+{
+    for (auto *output : outputs)
+        output->imp()->handleScanoutEvents();
+}
+
 void LCompositor::LCompositorPrivate::handleUnreleasedBuffers() noexcept
 {
     for (auto it = unreleasedBuffers.begin(); it != unreleasedBuffers.end();)

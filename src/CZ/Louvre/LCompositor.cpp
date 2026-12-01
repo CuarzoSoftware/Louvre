@@ -327,6 +327,7 @@ int LCompositor::dispatch(int msTimeout)
 
     seat()->setIsUserIdleHint(true);
     imp()->dispatchPresentationTimeEvents();
+    imp()->handleScanoutEvents();
     imp()->handleUnreleasedBuffers();
     imp()->processRemovedGlobals();
     imp()->handlePosixSignalChanges();
@@ -495,6 +496,9 @@ void LCompositor::removeOutput(LOutput *output)
             LLockGuard::Lock();
 
         output->imp()->state = LOutput::Uninitialized;
+
+        // Disabled: the buffers it presented directly are no longer read (released by the backend)
+        output->imp()->handleScanoutEvents();
 
         for (auto *head : output->imp()->wlrOutputHeads)
             head->enabled(false);

@@ -534,8 +534,34 @@ LClient *LSurface::client() const noexcept
     return surfaceResource()->client();
 }
 
+void LSurface::setScanoutFeedbackOutput(LOutput *output) noexcept
+{
+    if (imp()->scanoutFeedbackOutput == output)
+        return;
+
+    imp()->scanoutFeedbackOutput.reset(output);
+    imp()->sendDMAFeedback();
+}
+
+LOutput *LSurface::scanoutFeedbackOutput() const noexcept
+{
+    return imp()->scanoutFeedbackOutput;
+}
+
 bool LSurfaceBuffer::release() noexcept
 {
+    // Read by a display (see LOutput::scanout()): a copy releases it once no longer read (the
+    // client may reuse the buffer, and its release point means it's not read anymore)
+    if (!scanoutDeferred)
+    {
+        if (auto image { weakImage.lock() }; image && compositor()->imp()->isScanoutHeld(image.get()))
+        {
+            scanoutDeferred = true;
+            compositor()->imp()->scanoutDeferredBuffers.emplace_back(*this);
+            return true;
+        }
+    }
+
     if (buffer.res())
     {
         if (!released)

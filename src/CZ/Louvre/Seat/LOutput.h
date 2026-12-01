@@ -3,6 +3,7 @@
 
 #include <CZ/Louvre/LFactoryObject.h>
 #include <CZ/Louvre/Backends/LBackendOutput.h>
+#include <CZ/Louvre/Seat/LScanout.h>
 #include <CZ/skia/core/SkSize.h>
 #include <CZ/skia/core/SkRect.h>
 #include <CZ/skia/core/SkRegion.h>
@@ -556,6 +557,57 @@ public:
      * To unlock the rendering thread again, repaint() must be called within or after a paintGL() event.
      */
     void repaint() noexcept;
+
+    /**
+     * @brief Presents a surface's buffer directly on the screen this frame (direct scanout).
+     *
+     * Call it from paintGL() when nothing but @p surface would be visible on the output, e.g. a
+     * fullscreen window with nothing on top: instead of image(), the display reads the client's buffer,
+     * with no copy. If it returns LScanoutResult::Ok, don't paint this frame (image() isn't presented).
+     * Otherwise nothing changed: paint as usual.
+     *
+     * It only applies to the current frame: call it again in each paintGL() to keep presenting the
+     * surface directly. The first frame painted afterwards must be fully repainted (imageAge() is 0).
+     *
+     * Louvre checks what it can (see LScanoutResult): the surface must have a dma-buf buffer, cover the
+     * whole output (its size equals the output's), use the output's transform, and the output must not
+     * be oversampling, painting the cursor (no cursor plane) or being captured. The surface's position
+     * isn't checked: it must be at the output's position.
+     *
+     * The backend then tests the configuration. Buffers that fail it (or whose presentation fails
+     * later) are blacklisted: scanout() returns LScanoutResult::Blacklisted for them from then on, and
+     * the output is repainted if it failed after being accepted.
+     *
+     * On success the surface's frame callbacks are done and its presentation feedback is attached to
+     * this frame (see LSurface::requestNextFrame()), reported as zero-copy. Its buffer is released to
+     * the client (including its release timeline point) only once the display no longer reads it.
+     *
+     * @param surface The surface to present.
+     * @return LScanoutResult::Ok if the surface's buffer is presented this frame.
+     */
+    LScanoutResult scanout(LSurface *surface) noexcept;
+
+    /**
+     * @brief Checks what scanout() checks before the backend's test, without presenting anything.
+     *
+     * Returns LScanoutResult::Ok if scanout() would ask the backend (which may still refuse it, e.g.
+     * LScanoutResult::TestFailed). LScanoutResult::Unsupported (the backend can't present buffers
+     * directly) is checked last: if returned, everything else passed. Cheap: e.g. to decide in paintGL() whether to try scanout() at all.
+     * The cursor checks use the state of the current (or last) paintGL().
+     */
+    LScanoutResult checkScanout(LSurface *surface) noexcept;
+
+    /**
+     * @brief The surface presented directly by the last paintGL(), if any (see scanout()).
+     *
+     * nullptr if the last frame was painted.
+     */
+    LSurface *scanoutSurface() const noexcept;
+
+    /**
+     * @brief The result of the last scanout() call, e.g. to log why a surface isn't presented directly.
+     */
+    LScanoutResult lastScanoutResult() const noexcept;
 
     /**
      * @brief Indicates that the entire output needs repainting.

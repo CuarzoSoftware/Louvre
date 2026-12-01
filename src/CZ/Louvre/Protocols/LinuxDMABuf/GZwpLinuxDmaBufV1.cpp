@@ -1,3 +1,4 @@
+#include <CZ/Louvre/Protocols/Wayland/RWlSurface.h>
 #include <CZ/Louvre/Protocols/LinuxDMABuf/linux-dmabuf-v1.h>
 #include <CZ/Louvre/Protocols/LinuxDMABuf/GZwpLinuxDmaBufV1.h>
 #include <CZ/Louvre/Protocols/LinuxDMABuf/RZwpLinuxBufferParamsV1.h>
@@ -100,9 +101,10 @@ void GZwpLinuxDmaBufV1::get_default_feedback(wl_client */*client*/, wl_resource 
 {
     new RZwpLinuxDmaBufFeedbackV1(static_cast<GZwpLinuxDmaBufV1*>(wl_resource_get_user_data(resource)), id);
 }
-void GZwpLinuxDmaBufV1::get_surface_feedback(wl_client */*client*/, wl_resource *resource, UInt32 id, wl_resource */*surface*/)
+void GZwpLinuxDmaBufV1::get_surface_feedback(wl_client */*client*/, wl_resource *resource, UInt32 id, wl_resource *surface)
 {
-    new RZwpLinuxDmaBufFeedbackV1(static_cast<GZwpLinuxDmaBufV1*>(wl_resource_get_user_data(resource)), id);
+    new RZwpLinuxDmaBufFeedbackV1(static_cast<GZwpLinuxDmaBufV1*>(wl_resource_get_user_data(resource)), id,
+                                  static_cast<Wayland::RWlSurface*>(wl_resource_get_user_data(surface))->surface());
 }
 #endif
 

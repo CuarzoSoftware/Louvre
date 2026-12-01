@@ -63,6 +63,10 @@ public:
     bool setCursor(UInt8 *pixels) noexcept override;
     bool setCursorPos(SkIPoint pos) noexcept override;
 
+    bool canScanout() const noexcept override;
+    RDRMFormatSet scanoutFormats() const noexcept override;
+    LScanoutResult scanout(const LBackendScanout &scanout) noexcept override;
+
     SRMConnector *conn() const noexcept { return m_conn; }
 
     void handleInitializeGL() noexcept;
@@ -71,6 +75,8 @@ public:
     void handlePresented(const CZPresentationTime &info) noexcept;
     void handleDiscarded(UInt64 paintEventId) noexcept;
     void handleUninitializeGL() noexcept;
+    void handleScanoutReleased(UInt64 id) noexcept;
+    void handleScanoutFailed(UInt64 id, int error) noexcept;
 
 private:
     LDRMOutput(SRMConnector *conn) noexcept;

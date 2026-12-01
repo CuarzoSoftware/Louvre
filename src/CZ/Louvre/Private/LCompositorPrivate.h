@@ -92,6 +92,15 @@ LPRIVATE_CLASS(LCompositor)
 
     void handleUnreleasedBuffers() noexcept;
     std::list<LSurfaceBuffer> unreleasedBuffers;
+
+    /* Direct scanout: client images read by a display (see LOutput::scanout()), with how many
+     * frames/outputs present them. Releasing their buffers is deferred until no longer read. */
+    std::unordered_map<RImage*, UInt32> scanoutImageHolds;
+    std::list<LSurfaceBuffer> scanoutDeferredBuffers;
+    bool isScanoutHeld(RImage *image) const noexcept { return scanoutImageHolds.contains(image); }
+    void scanoutHold(RImage *image) noexcept { scanoutImageHolds[image]++; }
+    void scanoutUnhold(RImage *image) noexcept;
+    void handleScanoutEvents() noexcept;
 };
 
 #endif // LCOMPOSITORPRIVATE_H

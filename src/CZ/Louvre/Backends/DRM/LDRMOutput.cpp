@@ -4,6 +4,9 @@
 #include <CZ/Louvre/Backends/DRM/LDRMOutputMode.h>
 #include <CZ/Louvre/Backends/DRM/LDRMOutput.h>
 #include <CZ/SRM/SRMConnector.h>
+#include <CZ/SRM/SRMPlane.h>
+#include <CZ/Ream/RSync.h>
+#include <CZ/Ream/RDevice.h>
 
 using namespace CZ;
 
@@ -38,6 +41,16 @@ static const SRMConnectorInterface ConnIface
     {
         auto &output { *static_cast<LDRMOutput*>(data) };
         output.handleUninitializeGL();
+    },
+    .scanoutReleased = [](SRMConnector *, UInt64 id, void *data)
+    {
+        auto &output { *static_cast<LDRMOutput*>(data) };
+        output.handleScanoutReleased(id);
+    },
+    .scanoutFailed = [](SRMConnector *, UInt64 id, int error, void *data)
+    {
+        auto &output { *static_cast<LDRMOutput*>(data) };
+        output.handleScanoutFailed(id, error);
     }
 };
 
@@ -69,6 +82,73 @@ void LDRMOutput::handleDiscarded(UInt64 paintEventId) noexcept
 void LDRMOutput::handleUninitializeGL() noexcept
 {
     m_output->imp()->backendUninitializeGL();
+}
+
+void LDRMOutput::handleScanoutReleased(UInt64 id) noexcept
+{
+    m_output->imp()->backendScanoutReleased(id);
+}
+
+void LDRMOutput::handleScanoutFailed(UInt64 id, int error) noexcept
+{
+    m_output->imp()->backendScanoutFailed(id, error);
+}
+
+bool LDRMOutput::canScanout() const noexcept
+{
+    // Disabled with CZ_SRM_DISABLE_DIRECT_SCANOUT: scanout() returns Disabled
+    return m_conn->device()->clientCaps().Atomic;
+}
+
+RDRMFormatSet LDRMOutput::scanoutFormats() const noexcept
+{
+    if (auto *plane { m_conn->currentPrimaryPlane() })
+        return plane->formats();
+
+    return {};
+}
+
+LScanoutResult LDRMOutput::scanout(const LBackendScanout &scanout) noexcept
+{
+    if (!scanout.image)
+        return LScanoutResult::NoBuffer;
+
+    auto *dev { m_conn->device()->reamDevice() };
+
+    // NVIDIA doesn't wait for implicit fences: the client must provide an acquire fence
+    if (!scanout.acquire && dev->drmDriver() == RDriver::nvidia)
+        return LScanoutResult::NoExplicitSync;
+
+    // Imported by the output's device (cached by the image)
+    auto fb { scanout.image->drmFb(dev) };
+
+    if (!fb)
+        return LScanoutResult::NoFramebuffer;
+
+    SRMScanout srmScanout {};
+    srmScanout.fb = std::move(fb);
+    srmScanout.src = scanout.src;
+    srmScanout.id = scanout.id;
+
+    if (scanout.acquire)
+        srmScanout.inFence = scanout.acquire->fd();
+
+    switch (m_conn->setScanout(std::move(srmScanout)))
+    {
+    case SRMScanoutResult::Ok:                return LScanoutResult::Ok;
+    case SRMScanoutResult::Disabled:          return LScanoutResult::Disabled;
+    case SRMScanoutResult::Uninitialized:
+    case SRMScanoutResult::LegacyAPI:         return LScanoutResult::Unsupported;
+    case SRMScanoutResult::NotInPaint:        return LScanoutResult::NotInPaint;
+    case SRMScanoutResult::NoFramebuffer:
+    case SRMScanoutResult::WrongDevice:       return LScanoutResult::NoFramebuffer;
+    case SRMScanoutResult::FormatUnsupported: return LScanoutResult::FormatUnsupported;
+    case SRMScanoutResult::SizeMismatch:      return LScanoutResult::SizeMismatch;
+    case SRMScanoutResult::FenceNotSignaled:  return LScanoutResult::FenceNotSignaled;
+    case SRMScanoutResult::TestFailed:        return LScanoutResult::TestFailed;
+    }
+
+    return LScanoutResult::TestFailed;
 }
 
 LOutput *LDRMOutput::Make(SRMConnector *conn) noexcept

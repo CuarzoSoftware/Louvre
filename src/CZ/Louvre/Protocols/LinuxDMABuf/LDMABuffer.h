@@ -15,6 +15,9 @@ public:
 
     std::shared_ptr<RImage> image() const noexcept { return m_image; }
 
+    // Failed to be presented directly (see LOutput::scanout()): never retried
+    bool scanoutBlacklisted { false };
+
     /******************** REQUESTS ********************/
 
     static void destroy(wl_client *client, wl_resource *resource) noexcept;

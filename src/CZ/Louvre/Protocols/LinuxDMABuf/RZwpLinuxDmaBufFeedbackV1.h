@@ -2,6 +2,7 @@
 #define CZ_RZWPLINUXDMABUFFEEDBACKV1_H
 
 #include <CZ/Louvre/LResource.h>
+#include <CZ/Core/CZWeak.h>
 
 class CZ::Protocols::LinuxDMABuf::RZwpLinuxDmaBufFeedbackV1 final : public LResource
 {
@@ -22,10 +23,17 @@ public:
     void trancheFormats(wl_array *indices) noexcept;
     void trancheFlags(UInt32 flags) noexcept;
 
+    // The whole feedback: format table, main device, tranches and done
+    void send(const LDMAFeedback &feedback) noexcept;
+
+    // The surface of a surface feedback (get_surface_feedback), nullptr for the default one
+    LSurface *surface() const noexcept { return m_surface; }
+
 private:
     friend class CZ::Protocols::LinuxDMABuf::GZwpLinuxDmaBufV1;
-    RZwpLinuxDmaBufFeedbackV1(GZwpLinuxDmaBufV1 *linuxDMABufRes, UInt32 id) noexcept;
+    RZwpLinuxDmaBufFeedbackV1(GZwpLinuxDmaBufV1 *linuxDMABufRes, UInt32 id, LSurface *surface = nullptr) noexcept;
     ~RZwpLinuxDmaBufFeedbackV1() noexcept = default;
+    CZWeak<LSurface> m_surface;
 };
 
 #endif // CZ_RZWPLINUXDMABUFFEEDBACKV1_H

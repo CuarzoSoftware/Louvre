@@ -4,7 +4,9 @@
 #include <CZ/Ream/RContentType.h>
 #include <CZ/Ream/RSubpixel.h>
 #include <CZ/Ream/RImage.h>
+#include <CZ/Ream/DRM/RDRMFormat.h>
 #include <CZ/Louvre/LObject.h>
+#include <CZ/Louvre/Seat/LScanout.h>
 #include <string>
 
 class CZ::LBackendOutput : public LObject
@@ -64,6 +66,24 @@ public:
     virtual bool hasCursor() const noexcept = 0;
     virtual bool setCursor(UInt8 *pixels) noexcept = 0;
     virtual bool setCursorPos(SkIPoint pos) noexcept = 0;
+
+    /* Direct scanout */
+
+    // Whether scanout() can ever succeed
+    virtual bool canScanout() const noexcept { return false; }
+
+    // The formats/modifiers scanout() may accept (the primary plane's)
+    virtual RDRMFormatSet scanoutFormats() const noexcept { return {}; }
+
+    /* Only from paintGL(): presents the buffer instead of the image this frame (nothing else is
+     * presented). On Ok, the backend calls LOutputPrivate::backendScanoutReleased() with scanout.id
+     * exactly once, from any thread, when the buffer is no longer read, and backendScanoutFailed()
+     * before it if presenting it failed. */
+    virtual LScanoutResult scanout(const LBackendScanout &scanout) noexcept
+    {
+        (void)scanout;
+        return LScanoutResult::Unsupported;
+    }
 protected:
     friend class LOutput;
     CZWeak<LOutput> m_output;

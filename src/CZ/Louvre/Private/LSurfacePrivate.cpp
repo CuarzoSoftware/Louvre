@@ -7,6 +7,9 @@
 #include <CZ/Louvre/Protocols/DRMSyncObj/linux-drm-syncobj-v1.h>
 #include <CZ/Louvre/Protocols/DRMSyncObj/RDRMSyncObjSurface.h>
 #include <CZ/Louvre/Protocols/LinuxDMABuf/LDMABuffer.h>
+#include <CZ/Louvre/Protocols/LinuxDMABuf/RZwpLinuxDmaBufFeedbackV1.h>
+#include <CZ/Louvre/LDMAFeedback.h>
+#include <CZ/Louvre/Backends/LBackend.h>
 #include <CZ/Louvre/Protocols/Wayland/RWlSurface.h>
 #include <CZ/Louvre/Protocols/Wayland/GOutput.h>
 #include <CZ/Louvre/Private/LCompositorPrivate.h>
@@ -1205,4 +1208,32 @@ bool LSurface::LSurfacePrivate::IsSubsurfaceOf(LSurface *surface, LSurface *pare
             return true;
 
     return false;
+}
+
+std::shared_ptr<LDMAFeedback> LSurface::LSurfacePrivate::dmaFeedback() const noexcept
+{
+    if (scanoutFeedbackOutput)
+        if (auto feedback { scanoutFeedbackOutput->imp()->scanoutFeedback() })
+            return feedback;
+
+    return compositor()->backend()->defaultFeedback();
+}
+
+void LSurface::LSurfacePrivate::sendDMAFeedback() noexcept
+{
+    const auto feedback { dmaFeedback() };
+
+    for (auto it = dmaFeedbackRes.begin(); it != dmaFeedbackRes.end();)
+    {
+        if (!*it)
+        {
+            it = dmaFeedbackRes.erase(it);
+            continue;
+        }
+
+        if (feedback)
+            (*it)->send(*feedback);
+
+        it++;
+    }
 }

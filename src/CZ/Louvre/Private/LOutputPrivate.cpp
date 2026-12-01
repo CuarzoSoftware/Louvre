@@ -23,6 +23,10 @@
 #include <CZ/Ream/RCore.h>
 #include <CZ/Louvre/Manager/LImageCaptureManager.h>
 #include <CZ/Louvre/Manager/LImageCaptureSession.h>
+#include <CZ/Louvre/Protocols/LinuxDMABuf/LDMABuffer.h>
+#include <CZ/Louvre/LDMAFeedback.h>
+#include <CZ/Ream/DRM/RDRMFormat.h>
+#include <cmath>
 #include <CZ/Ream/RPass.h>
 #include <CZ/Ream/RPainter.h>
 #include <CZ/Core/Utils/CZRegionUtils.h>
@@ -34,6 +38,10 @@ void LOutput::LOutputPrivate::backendInitializeGL()
 {
     const auto lock { LLockGuard() };
     threadId = std::this_thread::get_id();
+
+    // Its primary plane may have changed
+    scanoutFeedbackBuilt = false;
+    cachedScanoutFeedback.reset();
     compositor()->imp()->initThreadData(output);
     compositor()->imp()->disablePendingPosixSignals();
     output->imp()->global.reset(compositor()->createGlobal<Protocols::Wayland::GOutput>(0, output));
@@ -77,9 +85,11 @@ void LOutput::LOutputPrivate::backendPaintGL()
     }
 
     compositor()->imp()->dispatchPresentationTimeEvents();
+    compositor()->imp()->handleScanoutEvents();
     compositor()->imp()->disablePendingPosixSignals();
 
     stateFlags.remove(PendingRepaint);
+    scannedOut = false;
 
     if (lastPos != rect.topLeft())
     {
@@ -132,12 +142,21 @@ void LOutput::LOutputPrivate::backendPaintGL()
 
     /* Turn damage into buffer coords and handle buffer
      * blitting if oversampling is enabled or there are
-     * screen copy requests*/
-    stateFlags.add(IsBlittingFramebuffers);
-    damageToBufferCoords();
-    blitFramebuffers();
-    stateFlags.remove(IsBlittingFramebuffers);
-    swCursorPrevRect = swCursorRect;
+     * screen copy requests. Not if a buffer was presented directly instead (see LOutput::scanout()):
+     * nothing was painted, and the next painted frame is a full repaint. */
+    if (scannedOut)
+    {
+        swCursorPrevRect.setEmpty();
+    }
+    else
+    {
+        scanoutSurface.reset();
+        stateFlags.add(IsBlittingFramebuffers);
+        damageToBufferCoords();
+        blitFramebuffers();
+        stateFlags.remove(IsBlittingFramebuffers);
+        swCursorPrevRect = swCursorRect;
+    }
 
     /* Ensure clients receive frame callbacks and pending roles configurations on time */
     compositor()->flushClients();
@@ -222,6 +241,231 @@ void LOutput::LOutputPrivate::backendDiscarded(UInt64 paintEventId) noexcept
     e.info.paintEventId = paintEventId;
     e.discarded = true;
     presentationEventQueue.emplace(e);
+}
+
+void LOutput::LOutputPrivate::backendScanoutReleased(UInt64 id) noexcept
+{
+    {
+        std::lock_guard<std::mutex> lock { scanoutEventsMutex };
+        scanoutReleasedQueue.emplace_back(id);
+    }
+
+    compositor()->imp()->unlockPoll();
+}
+
+void LOutput::LOutputPrivate::backendScanoutFailed(UInt64 id, int error) noexcept
+{
+    LLog(CZWarning, CZLN, "[{}] Direct scanout failed ({}): buffer blacklisted", output->name(), strerror(-error));
+
+    {
+        std::lock_guard<std::mutex> lock { scanoutEventsMutex };
+        scanoutFailedQueue.emplace_back(id);
+    }
+
+    compositor()->imp()->unlockPoll();
+}
+
+void LOutput::LOutputPrivate::handleScanoutEvents() noexcept
+{
+    std::vector<UInt64> released, failed;
+
+    {
+        std::lock_guard<std::mutex> lock { scanoutEventsMutex };
+        released.swap(scanoutReleasedQueue);
+        failed.swap(scanoutFailedQueue);
+    }
+
+    // Never retried, and the frame was discarded: painted instead
+    for (const UInt64 id : failed)
+    {
+        const auto it { scanoutHolds.find(id) };
+
+        if (it == scanoutHolds.end())
+            continue;
+
+        if (auto *buffer { it->second.buffer.get() })
+            buffer->scanoutBlacklisted = true;
+
+        if (state == LOutput::Initialized)
+            output->repaint();
+    }
+
+    for (const UInt64 id : released)
+    {
+        const auto it { scanoutHolds.find(id) };
+
+        if (it == scanoutHolds.end())
+            continue;
+
+        compositor()->imp()->scanoutUnhold(it->second.image.get());
+        scanoutHolds.erase(it);
+    }
+
+    // Uninitialized: nothing is read anymore (the backend released everything)
+    if (state == LOutput::Uninitialized && !scanoutHolds.empty())
+    {
+        for (auto &hold : scanoutHolds)
+            compositor()->imp()->scanoutUnhold(hold.second.image.get());
+
+        scanoutHolds.clear();
+    }
+}
+
+std::shared_ptr<LDMAFeedback> LOutput::LOutputPrivate::scanoutFeedback() noexcept
+{
+    if (scanoutFeedbackBuilt)
+        return cachedScanoutFeedback;
+
+    if (state != LOutput::Initialized || !output->backend()->canScanout())
+        return {};
+
+    scanoutFeedbackBuilt = true;
+
+    auto def { compositor()->backend()->defaultFeedback() };
+    auto *device { output->backend()->device() };
+
+    if (!def || !device)
+        return {};
+
+    // What clients can allocate for this device (the default tranches), that its primary plane accepts
+    RDRMFormatSet supported;
+
+    for (const auto &tranche : def->tranches())
+        if (tranche.device == device)
+            supported = RDRMFormatSet::Union(supported, tranche.formatSet);
+
+    RDRMFormatSet scanout { RDRMFormatSet::Intersect(output->backend()->scanoutFormats(), supported) };
+
+    // Implicit modifiers only work on the main device
+    if (device != def->mainDevice())
+        scanout.removeModifier(DRM_FORMAT_MOD_INVALID);
+
+    if (scanout.formats().empty())
+        return {};
+
+    // The scanout tranche first (preferred), then the default ones as fallbacks
+    std::vector<LDMAFeedback::Tranche> tranches;
+    LDMAFeedback::Tranche first {};
+    first.device = device;
+    first.formatSet = std::move(scanout);
+    first.flags = LDMAFeedback::Scanout;
+    tranches.emplace_back(std::move(first));
+
+    for (const auto &tranche : def->tranches())
+    {
+        LDMAFeedback::Tranche copy {};
+        copy.device = tranche.device;
+        copy.formatSet = tranche.formatSet;
+        copy.flags = tranche.flags;
+        tranches.emplace_back(std::move(copy));
+    }
+
+    cachedScanoutFeedback = LDMAFeedback::Make(def->mainDevice(), std::move(tranches));
+    return cachedScanoutFeedback;
+}
+
+LScanoutResult LOutput::LOutputPrivate::scanoutChecks(LSurface *surface, LDMABuffer **outBuffer, SkRect *outSrc) noexcept
+{
+    if (!surface || !surface->bufferResource() || !LDMABuffer::isDMABuffer((wl_resource*)surface->bufferResource()))
+        return LScanoutResult::NoBuffer;
+
+    auto *dmaBuffer { static_cast<LDMABuffer*>(wl_resource_get_user_data((wl_resource*)surface->bufferResource())) };
+    const auto &image { surface->imp()->current.image };
+
+    if (!dmaBuffer || !image)
+        return LScanoutResult::NoBuffer;
+
+    if (dmaBuffer->scanoutBlacklisted)
+        return LScanoutResult::Blacklisted;
+
+    if (isOversampling())
+        return LScanoutResult::Oversampling;
+
+    if (surface->bufferTransform() != output->transform())
+        return LScanoutResult::Transformed;
+
+    if (surface->size() != output->size())
+        return LScanoutResult::SizeMismatch;
+
+    // Louvre paints the cursor on this output
+    if (!swCursorRect.isEmpty())
+        return LScanoutResult::SoftwareCursor;
+
+    // Captures read the painted image
+    if (auto *manager { imageCaptureManager() })
+        for (auto *session : manager->sessions())
+            if (session->output() == output && session->state() == LImageCaptureSession::Accepted)
+                return LScanoutResult::ScreenCapture;
+
+    // Viewporter: the part of the buffer shown (srcRect() is in surface coords: buffer / scale)
+    SkRect bufferSrc {};
+    const SkRect &src { surface->srcRect() };
+    const Float32 scale { Float32(surface->scale()) };
+    const SkSize transformed { CZ::Is90Transform(surface->bufferTransform())
+        ? SkSize::Make(image->size().height(), image->size().width())
+        : SkSize::Make(image->size().width(), image->size().height()) };
+    const SkRect full { SkRect::MakeWH(transformed.width() / scale, transformed.height() / scale) };
+
+    if (!src.isEmpty() && (std::abs(src.x() - full.x()) > 0.01f || std::abs(src.y() - full.y()) > 0.01f ||
+        std::abs(src.width() - full.width()) > 0.01f || std::abs(src.height() - full.height()) > 0.01f))
+    {
+        // Cropped: in buffer pixels only without a transform
+        if (surface->bufferTransform() != CZTransform::Normal)
+            return LScanoutResult::SizeMismatch;
+
+        bufferSrc = SkRect::MakeXYWH(src.x() * scale, src.y() * scale, src.width() * scale, src.height() * scale);
+    }
+
+    if (outBuffer) *outBuffer = dmaBuffer;
+    if (outSrc) *outSrc = bufferSrc;
+
+    // Last: everything else is checked even if the backend can't (e.g. nested, to debug the rest)
+    if (!output->backend()->canScanout())
+        return LScanoutResult::Unsupported;
+
+    return LScanoutResult::Ok;
+}
+
+LScanoutResult LOutput::LOutputPrivate::tryScanout(LSurface *surface) noexcept
+{
+    if (!stateFlags.has(IsInPaintGL) || std::this_thread::get_id() != threadId)
+        return LScanoutResult::NotInPaint;
+
+    LDMABuffer *dmaBuffer { nullptr };
+    LBackendScanout scanout {};
+    const auto checks { scanoutChecks(surface, &dmaBuffer, &scanout.src) };
+
+    if (checks != LScanoutResult::Ok)
+        return checks;
+
+    const auto image { surface->imp()->current.image };
+    scanout.image = image;
+    scanout.acquire = image->writeSync();
+    scanout.id = ++scanoutSerial;
+
+    const auto result { output->backend()->scanout(scanout) };
+
+    if (result == LScanoutResult::Ok)
+    {
+        scannedOut = true;
+        scanoutSurface.reset(surface);
+        scanoutHolds[scanout.id] = { .image = image, .buffer = dmaBuffer };
+        compositor()->imp()->scanoutHold(image.get());
+
+        // Presented this frame: frame callbacks, presentation feedback
+        surface->requestNextFrame();
+    }
+    // Failures of this buffer in particular: not retried every frame
+    else if (result == LScanoutResult::TestFailed || result == LScanoutResult::NoFramebuffer ||
+             result == LScanoutResult::FormatUnsupported || result == LScanoutResult::NoExplicitSync)
+    {
+        dmaBuffer->scanoutBlacklisted = true;
+        LLog(CZDebug, CZLN, "[{}] Direct scanout: buffer {}x{} {} {} blacklisted ({})", output->name(),
+             image->size().width(), image->size().height(), RDRMFormat::FormatName(image->formatInfo().format),
+             RDRMFormat::ModifierName(image->modifier()), LScanoutResultString(result));
+    }
+
+    return result;
 }
 
 void LOutput::LOutputPrivate::logFrameTiming(UInt64 paintEventId, bool discarded) noexcept

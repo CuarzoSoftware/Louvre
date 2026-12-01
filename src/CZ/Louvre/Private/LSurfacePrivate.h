@@ -129,6 +129,12 @@ LPRIVATE_CLASS(LSurface)
     CZWeak<LSurface> parent;
 
     std::vector<Protocols::IdleInhibit::RIdleInhibitor*> idleInhibitorResources;
+
+    // dma-buf surface feedback (see LSurface::setScanoutFeedbackOutput())
+    std::vector<CZWeak<Protocols::LinuxDMABuf::RZwpLinuxDmaBufFeedbackV1>> dmaFeedbackRes;
+    CZWeak<LOutput> scanoutFeedbackOutput;
+    std::shared_ptr<LDMAFeedback> dmaFeedback() const noexcept; // The output's scanout feedback, or the default one
+    void sendDMAFeedback() noexcept;
     CZWeak<LBackgroundBlur> backgroundBlur;
     CZWeak<Protocols::InvisibleRegion::RInvisibleRegion> invisibleRegion;
 

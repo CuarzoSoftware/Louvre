@@ -28,6 +28,7 @@ namespace CZ
         bool released;
         bool signaled;
         bool queued;
+        bool scanoutDeferred { false }; // Its release waits for a display (see LOutput::scanout())
     };
 };
 
@@ -540,6 +541,21 @@ public:
      * @warning This method clears the current damage region of the surface.
      */
     void requestNextFrame(bool clearDamage = true) noexcept;
+
+    /**
+     * @brief Suggests buffers that can be presented directly on an output (dma-buf feedback).
+     *
+     * Clients using linux-dmabuf surface feedback get a tranche with the formats/modifiers @p output
+     * can present directly (its primary plane's) first, so they allocate buffers that LOutput::scanout()
+     * can present without copying. Set it while the surface is fullscreen on @p output, and back to
+     * nullptr (the default feedback) when it isn't: clients may reallocate their buffers each time.
+     *
+     * @param output The output, or nullptr for the default feedback.
+     */
+    void setScanoutFeedbackOutput(LOutput *output) noexcept;
+
+    /// @brief The output set with setScanoutFeedbackOutput(), or nullptr.
+    LOutput *scanoutFeedbackOutput() const noexcept;
 
     /**
      * @brief Mapped property
