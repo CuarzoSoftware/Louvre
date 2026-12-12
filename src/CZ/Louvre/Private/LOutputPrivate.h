@@ -64,6 +64,9 @@ LPRIVATE_CLASS_NO_COPY(LOutput)
     SkIRect swCursorPrevRect {}; // Where it was painted the previous frame
     SkRegion swCursorDamage;     // See LOutput::softwareCursorDamage()
 
+    // Part of the output shown magnified (compositor-global coords, empty: none), see LOutput::setZoomRect()
+    SkRect zoomRect { SkRect::MakeEmpty() };
+
     // Accepted image capture sessions painting the cursor (the cursor plane is off while > 0)
     Int32 softwareCursorCaptures { 0 };
 

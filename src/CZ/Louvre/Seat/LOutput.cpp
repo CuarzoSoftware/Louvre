@@ -184,6 +184,34 @@ const SkRegion &LOutput::softwareCursorDamage() const noexcept
     return imp()->swCursorDamage;
 }
 
+void LOutput::setZoomRect(const SkRect &rect) noexcept
+{
+    const SkRect zoom { rect.isEmpty() ? SkRect::MakeEmpty() : rect };
+
+    if (imp()->zoomRect == zoom)
+        return;
+
+    // The cursor plane goes off (or back on): its image is uploaded again or removed
+    const bool toggled { imp()->zoomRect.isEmpty() != zoom.isEmpty() };
+    imp()->zoomRect = zoom;
+
+    if (toggled && cursor()->hasPlane(this))
+    {
+        cursor()->m_imageChanged = true;
+        cursor()->updateLater();
+    }
+
+    if (imp()->stateFlags.has(LOutputPrivate::IsInPaintGL))
+        imp()->updateSoftwareCursor();
+    else
+        repaint();
+}
+
+const SkRect &LOutput::zoomRect() const noexcept
+{
+    return imp()->zoomRect;
+}
+
 std::shared_ptr<RImage> LOutput::image() const noexcept
 {
     if (imp()->isOversampling())

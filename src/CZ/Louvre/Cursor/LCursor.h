@@ -159,7 +159,8 @@ public:
     /**
      * @brief Checks if the cursor plane is enabled for the specified output.
      *
-     * @note This method always returns `false` if hasPlane() for the given output returns `false`.
+     * @note This method always returns `false` if hasPlane() for the given output returns `false`,
+     *       and while the output is zoomed (see LOutput::setZoomRect()).
      */
     bool isPlaneEnabled(const LOutput *output) const noexcept;
 

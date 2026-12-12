@@ -75,6 +75,17 @@ public:
      */
     const std::vector<MimeTypeFile> &mimeTypes() const noexcept;
 
+    /**
+     * @brief Sets the clipboard from the compositor.
+     *
+     * Replaces the current clipboard (a client's data source is cancelled) with @p content: each
+     * MIME type and its data, kept like persistent MIME types (see persistentMimeTypeFilter()). The
+     * client with keyboard focus is offered it right away, others when they get the focus.
+     *
+     * @return `false` if the data couldn't be stored (the clipboard is then empty).
+     */
+    bool setContent(const std::vector<std::pair<std::string, std::string>> &content) noexcept;
+
 private:
     friend class Protocols::Wayland::RDataDevice;
     friend class Protocols::Wayland::RDataSource;

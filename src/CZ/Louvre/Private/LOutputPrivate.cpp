@@ -646,7 +646,20 @@ void LOutput::LOutputPrivate::updateSoftwareCursor() noexcept
     if (cursor()->isVisible() && !cursor()->isPlaneEnabled(output) && cursor()->m_image)
     {
         SkIRect r { cursor()->rect() };
-        r.offset(-rect.x(), -rect.y());
+
+        // Zoomed: where it lands on screen, magnified (see LOutput::setZoomRect())
+        if (!zoomRect.isEmpty())
+        {
+            const SkScalar zx { SkScalar(rect.width()) / zoomRect.width() };
+            const SkScalar zy { SkScalar(rect.height()) / zoomRect.height() };
+            r = SkRect::MakeXYWH(
+                (SkScalar(r.x()) - zoomRect.x()) * zx,
+                (SkScalar(r.y()) - zoomRect.y()) * zy,
+                SkScalar(r.width()) * zx,
+                SkScalar(r.height()) * zy).round();
+        }
+        else
+            r.offset(-rect.x(), -rect.y());
 
         if (SkIRect::Intersects(r, SkIRect::MakeSize(rect.size())))
             swCursorRect = r;

@@ -993,6 +993,22 @@ public:
     const SkRegion &softwareCursorDamage() const noexcept;
 
     /**
+     * @brief Shows part of the output magnified (screen zoom).
+     *
+     * @p rect is the part of the output shown on all of it, in compositor-global coordinates
+     * (empty: none). The compositor renders that part itself (e.g. as its target's viewport, scaled
+     * to the whole output). Louvre paints the cursor where it lands on screen, magnified as well:
+     * meanwhile the cursor plane isn't used on this output (see LCursor::isPlaneEnabled()).
+     * softwareCursorDamage() and damage stay in output-local coordinates of the screen as shown.
+     *
+     * Called during paintGL() (before rendering), the software cursor's rect is updated right away.
+     */
+    void setZoomRect(const SkRect &rect) noexcept;
+
+    /// See setZoomRect().
+    const SkRect &zoomRect() const noexcept;
+
+    /**
      * @brief Damaged region during a paintGL event.
      *
      * Indicates the area updated during paintGL(), helping the graphics backend reduce

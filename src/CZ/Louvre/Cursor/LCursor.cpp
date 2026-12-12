@@ -403,9 +403,10 @@ bool LCursor::isPlaneEnabled(const LOutput *output) const noexcept
     if (!output)
         return false;
 
-    // Captures painting the cursor need it in software (see LImageCaptureSession::paintsCursors())
+    // Captures painting the cursor need it in software (see LImageCaptureSession::paintsCursors()).
+    // Zoomed: painted magnified, where it lands on screen (see LOutput::setZoomRect())
     return output->imp()->stateFlags.has(LOutput::LOutputPrivate::CursorPlaneEnabled) && hasPlane(output) &&
-           output->imp()->softwareCursorCaptures == 0;
+           output->imp()->softwareCursorCaptures == 0 && output->imp()->zoomRect.isEmpty();
 }
 
 LOutput *LCursor::output() const noexcept
