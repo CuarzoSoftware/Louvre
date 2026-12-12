@@ -227,16 +227,24 @@ void LCursor::update() noexcept
                         o->transform());
 
                     o->backend()->setCursor(m_buffer);
+                    m_planeHidden.erase(o);
                 }
                 else
+                {
                     o->backend()->setCursor(nullptr);
+                    m_planeHidden.insert(o);
+                }
             }
         }
         else
         {
-            leave.emplace(o);
-            m_intersectedOutputs.erase(o);
-            o->backend()->setCursor(nullptr);
+            // Only once, when it leaves: hiding it again on each move would make the output commit
+            // its planes again each time (e.g. while the cursor moves on another output)
+            if (m_intersectedOutputs.erase(o))
+                leave.emplace(o);
+
+            if (m_planeHidden.insert(o).second)
+                o->backend()->setCursor(nullptr);
         }
 
         if (cursor()->isPlaneEnabled(o))
@@ -361,7 +369,10 @@ void LCursor::setVisible(bool visible) noexcept
     if (!isVisible())
     {
         for (LOutput *o : compositor()->outputs())
+        {
             o->backend()->setCursor(nullptr);
+            m_planeHidden.insert(o);
+        }
     }
     else
     {

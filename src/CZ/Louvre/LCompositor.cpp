@@ -531,6 +531,7 @@ void LCompositor::removeOutput(LOutput *output)
             removeGlobal(output->imp()->global);
 
         cursor()->m_intersectedOutputs.erase(output);
+        cursor()->m_planeHidden.erase(output);
 
         if (cursor()->m_output == output)
             cursor()->m_output = nullptr;

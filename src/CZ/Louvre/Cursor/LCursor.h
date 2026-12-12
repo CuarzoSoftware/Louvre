@@ -188,6 +188,7 @@ private:
     UInt32 m_imageWriteSerial { 0 };
     mutable CZWeak<LOutput> m_output;
     std::unordered_set<LOutput*> m_intersectedOutputs;
+    std::unordered_set<LOutput*> m_planeHidden; // Outputs whose cursor plane was last hidden
 
     bool m_isVisible { true };
     mutable bool m_posChanged { false };
