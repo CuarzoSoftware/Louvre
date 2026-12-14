@@ -7,6 +7,7 @@
 #include <CZ/Ream/RPass.h>
 #include <CZ/Ream/RPainter.h>
 #include <CZ/Ream/RSync.h>
+#include <CZ/Core/CZEventSource.h>
 #include <drm_fourcc.h>
 #include <ctime>
 
@@ -159,9 +160,8 @@ void LImageCaptureFrame::ready(CZTransform transform) noexcept
     }
     else if (m_surface)
     {
-        // dma-buf: the client reads it right after `ready`
-        if (auto sync { RSync::Make() })
-            sync->cpuWait();
+        // dma-buf: rendered by the compositor, `ready` once the GPU is done (see sendReady())
+        m_copied = RSync::Make();
     }
 
     SkRegion damage;
@@ -273,31 +273,57 @@ bool LImageCaptureFrame::copyFrom(std::shared_ptr<RImage> src, const SkRegion &r
         painter->drawImage(info, &region);
     }
 
-    // The client reads it right after `ready`
-    if (auto sync { RSync::Make() })
-        sync->cpuWait();
-
+    // The client reads it right after `ready`: sent once the GPU is done (see sendReady())
+    m_copied = RSync::Make();
     return true;
 }
 
 void LImageCaptureFrame::sendReady(const SkRegion &damage, CZTransform transform) noexcept
 {
-    m_res.transform(transform);
+    m_readyDamage = damage;
+    m_readyTransform = transform;
+    clock_gettime(CLOCK_MONOTONIC, &m_readyTime);
 
-    SkRegion::Iterator it { damage };
-
-    while (!it.done())
-    {
-        m_res.damage(it.rect());
-        it.next();
-    }
-
-    timespec now {};
-    clock_gettime(CLOCK_MONOTONIC, &now);
-    m_res.presentationTime(now);
-    m_res.ready();
-
+    // Consumed now: what changes meanwhile goes to the next frame
     m_done = true;
     m_session.m_damage.setEmpty();
     m_session.m_firstFrame = false;
+
+    auto copied { std::move(m_copied) };
+
+    if (!copied)
+    {
+        deliver();
+        return;
+    }
+
+    // Once the GPU wrote the buffer (a sync_file is readable once signaled), from the main loop:
+    // the thread that copied (e.g. an output's) never waits for it
+    CZSpFd fd { copied->fd() };
+
+    if (fd.get() >= 0)
+    {
+        m_readySource = CZEventSource::Make(fd.release(), EPOLLIN, CZOwn::Own, [this](int, UInt32, CZEventSource *) {
+            auto keep { std::move(m_readySource) }; // Removed after this call
+            deliver();
+        });
+
+        if (m_readySource)
+            return;
+    }
+
+    // Not exportable: waited for here
+    copied->cpuWait();
+    deliver();
+}
+
+void LImageCaptureFrame::deliver() noexcept
+{
+    m_res.transform(m_readyTransform);
+
+    for (SkRegion::Iterator it { m_readyDamage }; !it.done(); it.next())
+        m_res.damage(it.rect());
+
+    m_res.presentationTime(m_readyTime);
+    m_res.ready();
 }

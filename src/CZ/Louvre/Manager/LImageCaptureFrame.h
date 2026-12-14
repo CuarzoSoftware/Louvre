@@ -6,6 +6,7 @@
 #include <CZ/skia/core/SkRegion.h>
 #include <CZ/Core/CZTransform.h>
 #include <memory>
+#include <ctime>
 
 /**
  * @brief A frame requested by an image capture session
@@ -63,6 +64,9 @@ public:
      *
      * Copies what's needed into the client's buffer (shm), sends the damage (the session's, or
      * everything for the first frame), @p transform and the presentation time, then `ready`.
+     *
+     * dma-buf buffers are written by the GPU: `ready` is sent once it's done (from the main loop,
+     * when the copy's fence signals), never waiting for it here.
      */
     void ready(CZTransform transform = CZTransform::Normal) noexcept;
 
@@ -89,7 +93,12 @@ private:
     // Copies @p region of @p src (buffer sized, same orientation) into the client's buffer
     bool copyFrom(std::shared_ptr<RImage> src, const SkRegion &region) noexcept;
 
+    // Completes the frame (the session's damage is consumed now), `ready` sent once m_copied
+    // signals (see deliver())
     void sendReady(const SkRegion &damage, CZTransform transform) noexcept;
+
+    // Sends the damage, transform, presentation time and `ready`
+    void deliver() noexcept;
 
     Protocols::ImageCopyCapture::RImageCopyCaptureFrame &m_res;
     LImageCaptureSession &m_session;
@@ -97,6 +106,13 @@ private:
     std::shared_ptr<RSurface> m_surface;
     bool m_captureRequested { false };
     bool m_done { false };
+
+    // The GPU copy into a dma-buf buffer: `ready` waits for it (m_readySource)
+    std::shared_ptr<RSync> m_copied;
+    std::shared_ptr<CZEventSource> m_readySource;
+    SkRegion m_readyDamage;
+    CZTransform m_readyTransform { CZTransform::Normal };
+    timespec m_readyTime {};
 };
 
 #endif // LIMAGECAPTUREFRAME_H

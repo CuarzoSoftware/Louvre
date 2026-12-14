@@ -300,8 +300,13 @@ bool LWaylandOutput::init() noexcept
             m_swapchain->present(*image, damage ? &*damage : nullptr);
             wl_display_flush(wl.display);
 
-            // The main thread dispatches what was read meanwhile (see LWaylandBackend::dispatchEvents())
-            core->postEvent(event, *this);
+            // The main thread dispatches what was read meanwhile (see LWaylandBackend::dispatchEvents()).
+            // Posted locked: the queue isn't thread safe, and the main thread dispatches it with the
+            // lock taken (see LCompositor::dispatch())
+            {
+                LLockGuard lock {};
+                core->postEvent(event, *this);
+            }
         }
 
         output()->imp()->backendUninitializeGL();
