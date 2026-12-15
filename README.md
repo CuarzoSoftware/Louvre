@@ -81,6 +81,7 @@ This approach lets you see results from day one, potentially easing the learning
 - XDG Foreign (v1 and v2)
 - XDG Output
 - XDG Shell
+- XDG System Bell
 
 ## 🕹 Backends
 
