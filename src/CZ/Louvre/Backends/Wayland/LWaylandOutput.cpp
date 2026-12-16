@@ -9,6 +9,7 @@
 #include <CZ/Ream/WL/RWLSwapchain.h>
 #include <CZ/Ream/RPass.h>
 #include <CZ/Ream/RCore.h>
+#include <CZ/Core/Utils/CZThread.h>
 #include <CZ/Core/CZPresentationTime.h>
 #include <CZ/Core/CZCore.h>
 #include <ctime>
@@ -197,6 +198,7 @@ bool LWaylandOutput::init() noexcept
         auto *mode { static_cast<LWaylandOutputMode*>(m_modes[0].get()) };
         auto core { CZCore::Get() };
         output()->imp()->backendInitializeGL();
+        CZThread::RequestHighPriority();
         auto event { std::make_shared<CZPresentationEvent>() };
 
         while (true)
