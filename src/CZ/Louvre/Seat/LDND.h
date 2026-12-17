@@ -170,6 +170,27 @@ public:
     Action action() const noexcept;
 
     /**
+     * @brief Whether the focused surface would take a drop right now.
+     *
+     * The destination client must have accepted one of the MIME types offered and, if both clients negotiate
+     * actions, there must be one supported by both: otherwise a drop() is cancelled.
+     *
+     * @note In sessions without a data source (internal to a client) it's `true` while there is a focused surface:
+     *       only the client knows.
+     *
+     * @see feedbackChanged()
+     */
+    bool accepted() const noexcept;
+
+    /**
+     * @brief Whether the session offers data.
+     *
+     * Sessions without a data source are internal to the origin() client, which handles the drop and gives
+     * the feedback by itself.
+     */
+    bool hasSource() const noexcept;
+
+    /**
      * @brief Assigns the preferred action.
      *
      * Assigns the compositor's preferred action for the session.
@@ -214,11 +235,24 @@ public:
      */
     virtual void dropped();
 
+    /**
+     * @brief Notifies a change of accepted() or action()
+     *
+     * Reimplement this virtual method to show what would happen if the data was dropped now, e.g. with the cursor.
+     *
+     * @note The destination client answers some time after getting the focus: until then the drop isn't accepted.
+     *
+     * #### Default implementation
+     * @snippet LDNDDefault.cpp feedbackChanged
+     */
+    virtual void feedbackChanged();
+
     /// @}
 private:
     friend class Protocols::Wayland::RDataDevice;
     friend class LDNDSession;
     void sendLeaveEvent() noexcept;
+    void updateFeedback();
     std::shared_ptr<CZEvent> m_triggeringEvent { std::make_shared<CZPointerButtonEvent>() };
     std::shared_ptr<LDNDSession> m_session;
     UInt32 m_compositorAction { NoAction };

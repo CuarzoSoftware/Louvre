@@ -69,3 +69,10 @@ void LDND::dropped()
     }
 }
 //! [dropped]
+
+//! [feedbackChanged]
+void LDND::feedbackChanged()
+{
+    /* No default implementation: clients that start sessions usually set the cursor (see LPointer::setCursorRequest()) */
+}
+//! [feedbackChanged]

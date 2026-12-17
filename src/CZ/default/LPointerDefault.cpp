@@ -83,7 +83,6 @@ void LPointer::pointerMoveEvent(const CZPointerMoveEvent &event)
         {
             seat()->dnd()->icon()->surface()->setPos(cursor()->pos());
             seat()->dnd()->icon()->surface()->repaintOutputs();
-            cursor()->setSource(seat()->dnd()->icon()->surface()->client()->cursor());
         }
 
         seat()->keyboard()->setFocus(nullptr);
@@ -156,7 +155,9 @@ void LPointer::pointerMoveEvent(const CZPointerMoveEvent &event)
                 setFocus(surface, event.pos);
         }
 
-        cursor()->setSource(surface->client()->cursor());
+        // During a drag & drop session the cursor belongs to the source client (or to the compositor)
+        if (!activeDND)
+            cursor()->setSource(surface->client()->cursor());
     }
     else
     {

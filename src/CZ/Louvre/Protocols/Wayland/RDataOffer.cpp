@@ -60,6 +60,9 @@ void RDataOffer::accept(wl_client */*client*/, wl_resource *resource, UInt32 /*s
 
     if (dataOfferRes.m_dndSession && dataOfferRes.m_dndSession->source)
         dataOfferRes.m_dndSession->source->target(mime_type);
+
+    if (dataOfferRes.m_dndSession)
+        dataOfferRes.m_dndSession->updateFeedback();
 }
 
 #if LOUVRE_WL_DATA_DEVICE_MANAGER_VERSION >= 3

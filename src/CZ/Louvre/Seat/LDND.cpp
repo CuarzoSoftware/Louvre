@@ -32,6 +32,7 @@ void LDND::setFocus(LSurface *surface, SkPoint localPos) noexcept
     if (!surface)
     {
         sendLeaveEvent();
+        updateFeedback();
         return;
     }
     else
@@ -40,6 +41,7 @@ void LDND::setFocus(LSurface *surface, SkPoint localPos) noexcept
         if (!m_session->source && surface->client() != origin()->client())
         {
             sendLeaveEvent();
+            updateFeedback();
             return;
         }
     }
@@ -63,7 +65,10 @@ void LDND::setFocus(LSurface *surface, SkPoint localPos) noexcept
 
     // If the client has zero data devices
     if (!focus())
+    {
+        updateFeedback();
         return;
+    }
 
     const Float24 x { wl_fixed_from_double(localPos.x()) };
     const Float24 y { wl_fixed_from_double(localPos.y()) };
@@ -83,6 +88,9 @@ void LDND::setFocus(LSurface *surface, SkPoint localPos) noexcept
             m_session->offer);
 
         m_session->offer->sourceActions(m_session->source->actions());
+
+        // What the previous target chose doesn't count. Clients that don't negotiate actions copy.
+        m_session->action = m_session->negotiatesActions() ? NoAction : Copy;
     }
     /* If source is NULL, enter, leave and motion events are sent only to the client that
      * initiated the drag and the client is expected to handle the data passing internally */
@@ -96,6 +104,8 @@ void LDND::setFocus(LSurface *surface, SkPoint localPos) noexcept
             y,
             nullptr);
     }
+
+    updateFeedback();
 }
 
 void LDND::sendMoveEvent(SkPoint localPos, UInt32 ms) noexcept
@@ -173,7 +183,7 @@ void LDND::drop() noexcept
         return;
     }
 
-    const bool cancelled { m_session->offer && m_session->offer->version() >= 3 && !m_session->offer->matchedMimeType() };
+    const bool cancelled { m_session->offer && m_session->offer->version() >= 3 && !accepted() };
 
     if (m_session->dstDataDevice)
     {
@@ -218,6 +228,39 @@ LDND::Action LDND::action() const noexcept
         return Ask;
 
     return NoAction;
+}
+
+bool LDND::hasSource() const noexcept
+{
+    return m_session && m_session->source;
+}
+
+bool LDND::accepted() const noexcept
+{
+    if (!focus())
+        return false;
+
+    if (!m_session->source)
+        return true;
+
+    return m_session->offer && m_session->offer->matchedMimeType() &&
+        (!m_session->negotiatesActions() || m_session->action != NoAction);
+}
+
+void LDND::updateFeedback()
+{
+    if (!m_session || m_session->dropped)
+        return;
+
+    const bool accepts { accepted() };
+    const UInt32 currentAction { action() };
+
+    if (m_session->notifiedAccepted == accepts && m_session->notifiedAction == currentAction)
+        return;
+
+    m_session->notifiedAccepted = accepts;
+    m_session->notifiedAction = currentAction;
+    feedbackChanged();
 }
 
 void LDND::setPreferredAction(LDND::Action action) noexcept

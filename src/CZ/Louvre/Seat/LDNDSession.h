@@ -54,6 +54,20 @@ public:
 
         source->action(action);
         offer->action(action);
+        updateFeedback();
+    }
+
+    // Both clients take part in choosing the action
+    bool negotiatesActions() const noexcept
+    {
+        return source && offer && source->version() >= 3 && offer->version() >= 3;
+    }
+
+    // Offers of past sessions may still get requests
+    void updateFeedback()
+    {
+        if (seat()->dnd()->m_session.get() == this)
+            seat()->dnd()->updateFeedback();
     }
 
     inline void cancel() noexcept
@@ -65,6 +79,11 @@ public:
     UInt32 compositorAction { seat()->dnd()->preferredAction() };
     UInt32 action { 0 };
     bool dropped { false };
+
+    // Last values notified with LDND::feedbackChanged()
+    bool notifiedAccepted { false };
+    UInt32 notifiedAction { LDND::NoAction };
+
     CZWeak<LSurface> focus;
     CZWeak<LSurface> origin;
     CZWeak<LDNDIconRole> icon;
