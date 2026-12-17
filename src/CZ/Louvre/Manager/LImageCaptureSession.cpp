@@ -26,13 +26,13 @@ using namespace CZ::Protocols::ImageCopyCapture;
 
 LImageCaptureSession::LImageCaptureSession(RImageCopyCaptureSession &res, LImageCaptureSourceType type, LOutput *output, LToplevelRole *toplevel, bool paintsCursors,
                                            RImageCopyCaptureCursorSession *cursorRes) noexcept :
+    m_cursorRes(cursorRes),
+    m_isCursor(cursorRes != nullptr),
     m_res(res),
     m_sourceType(type),
     m_output(output),
     m_toplevel(toplevel),
-    m_paintsCursors(paintsCursors),
-    m_cursorRes(cursorRes),
-    m_isCursor(cursorRes != nullptr)
+    m_paintsCursors(paintsCursors)
 {
     // The source is gone: nothing to capture anymore
     m_output.setOnDestroyCallback([this](LOutput *) { m_forcingSoftwareCursor = false; stop(); });
