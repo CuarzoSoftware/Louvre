@@ -7,6 +7,8 @@
 #include <CZ/Louvre/Seat/LOutput.h>
 #include <CZ/Core/Utils/CZVectorUtils.h>
 #include <CZ/skia/core/SkSize.h>
+#include <cmath>
+#include <limits>
 
 using namespace CZ;
 using namespace CZ::Protocols::WlrOutputManagement;

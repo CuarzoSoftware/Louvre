@@ -3,6 +3,7 @@
 
 #include <CZ/Louvre/LResource.h>
 #include <CZ/Core/CZWeak.h>
+#include <optional>
 
 class CZ::Protocols::PresentationTime::RPresentationFeedback final : public LResource
 {

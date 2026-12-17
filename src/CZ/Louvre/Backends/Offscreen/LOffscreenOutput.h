@@ -4,6 +4,7 @@
 #include <CZ/Louvre/Backends/LBackendOutput.h>
 #include <CZ/Core/CZPresentationTime.h>
 #include <future>
+#include <optional>
 #include <semaphore>
 
 namespace CZ

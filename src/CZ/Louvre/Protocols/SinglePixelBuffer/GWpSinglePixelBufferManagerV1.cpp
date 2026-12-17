@@ -9,6 +9,7 @@
 #include <CZ/Ream/RImage.h>
 #include <CZ/Ream/RCore.h>
 #include <CZ/Ream/RDevice.h>
+#include <limits>
 
 using namespace CZ::Protocols::SinglePixelBuffer;
 using namespace CZ;

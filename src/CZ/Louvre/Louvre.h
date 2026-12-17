@@ -3,6 +3,7 @@
 
 #include <CZ/Core/Cuarzo.h>
 #include <CZ/Louvre/Protocols/Wayland/wayland.h>
+#include <memory>
 
 #define LOUVRE_MAX_SURFACE_SIZE 1080 * 100
 

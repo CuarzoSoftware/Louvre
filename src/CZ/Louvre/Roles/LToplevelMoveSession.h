@@ -6,6 +6,7 @@
 #include <CZ/skia/core/SkPoint.h>
 #include <functional>
 #include <memory>
+#include <vector>
 
 /**
  * @brief Toplevel move session utility
