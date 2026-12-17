@@ -1,11 +1,32 @@
 #include <CZ/Louvre/Private/LCompositorPrivate.h>
 #include <CZ/Louvre/Protocols/BackgroundBlur/RBackgroundBlur.h>
 #include <CZ/Louvre/Protocols/BackgroundEffect/RBackgroundEffect.h>
+#include <CZ/Louvre/Protocols/BackgroundEffect/GBackgroundEffectManager.h>
+#include <CZ/Louvre/Private/LClientPrivate.h>
 #include <CZ/Louvre/Roles/LBackgroundBlur.h>
 #include <CZ/Louvre/Roles/LSurface.h>
 #include <CZ/Core/CZTime.h>
 
 using namespace CZ;
+
+static bool s_available { true };
+
+void LBackgroundBlur::SetAvailable(bool available) noexcept
+{
+    if (s_available == available)
+        return;
+
+    s_available = available;
+
+    for (LClient *client : compositor()->clients())
+        for (auto *manager : client->imp()->backgroundEffectManagerGlobals)
+            manager->sendCapabilities();
+}
+
+bool LBackgroundBlur::Available() noexcept
+{
+    return s_available;
+}
 
 LBackgroundBlur::LBackgroundBlur(const void *params) noexcept : LFactoryObject(FactoryObjectType), m_surface(*((LSurface*)params)) {}
 

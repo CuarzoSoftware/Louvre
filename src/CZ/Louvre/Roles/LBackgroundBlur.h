@@ -89,6 +89,21 @@ public:
     static inline CZBitset<MaskingCapabilities> MaskCaps { NoMaskCap };
 
     /**
+     * @brief Tells clients whether background blur is available (e.g. off with "reduce transparency").
+     *
+     * Advertised with ext_background_effect_manager_v1's capabilities, to the managers already
+     * bound and those bound later: without the blur capability, clients shouldn't count on it
+     * (e.g. make their windows translucent). lvr_background_blur has no such event: configure the
+     * surfaces' state (configureState()) as @ref Disabled meanwhile instead.
+     *
+     * `true` by default.
+     */
+    static void SetAvailable(bool available) noexcept;
+
+    /// See SetAvailable().
+    static bool Available() noexcept;
+
+    /**
      * @brief Enumeration of possible blur states.
      */
     enum State

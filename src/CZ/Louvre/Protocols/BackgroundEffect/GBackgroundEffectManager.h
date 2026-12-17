@@ -18,6 +18,9 @@ public:
     static void destroy(wl_client *client, wl_resource *resource);
     static void get_background_effect(wl_client *client, wl_resource *resource, UInt32 id, wl_resource *surface);
 
+    /// Sends the capabilities: blur if LBackgroundBlur::Available().
+    void sendCapabilities() noexcept;
+
 private:
     LGLOBAL_INTERFACE
     GBackgroundEffectManager(wl_client *client, Int32 version, UInt32 id);

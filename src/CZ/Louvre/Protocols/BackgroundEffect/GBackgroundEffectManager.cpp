@@ -56,7 +56,13 @@ GBackgroundEffectManager::GBackgroundEffectManager
     )
 {
     this->client()->imp()->backgroundEffectManagerGlobals.emplace_back(this);
-    ext_background_effect_manager_v1_send_capabilities(resource(), EXT_BACKGROUND_EFFECT_MANAGER_V1_CAPABILITY_BLUR);
+    sendCapabilities();
+}
+
+void GBackgroundEffectManager::sendCapabilities() noexcept
+{
+    ext_background_effect_manager_v1_send_capabilities(resource(),
+        LBackgroundBlur::Available() ? EXT_BACKGROUND_EFFECT_MANAGER_V1_CAPABILITY_BLUR : 0);
 }
 
 GBackgroundEffectManager::~GBackgroundEffectManager() noexcept
