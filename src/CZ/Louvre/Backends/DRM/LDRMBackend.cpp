@@ -1,6 +1,7 @@
 #include <CZ/Louvre/Backends/DRM/LDRMBackend.h>
 #include <CZ/Louvre/Backends/DRM/LDRMOutput.h>
 #include <CZ/Louvre/Private/LSeatPrivate.h>
+#include <CZ/Louvre/Private/LLockGuard.h>
 #include <CZ/Louvre/LCompositor.h>
 #include <CZ/Louvre/LDMAFeedback.h>
 #include <CZ/Louvre/Seat/LOutput.h>
@@ -175,12 +176,19 @@ bool LDRMBackend::init() noexcept
     initPresentationClock();
     initDefaultFeedback();
 
+    // Under the compositor lock, as when hotplugged from the main loop: the seat's suspend() and resume()
+    // release it (render threads must finish their last frame), so the compositor's outputPlugged() and
+    // outputUnplugged() would otherwise change the scene while the other outputs' render threads paint
+    // it (e.g. closing the lid crashed in RGLCore::clearGarbage() or ~AKNode()). addOutput() and
+    // removeOutput() release it themselves while they wait for the render thread.
     m_srm->onConnectorPlugged.subscribe(this, [this](SRMConnector *conn) {
+        const auto lock { LLockGuard() };
         m_outputs.emplace_back(LDRMOutput::Make(conn));
         seat()->imp()->handleOutputPlugged(m_outputs.back());
     });
 
     m_srm->onConnectorUnplugged.subscribe(this, [this](SRMConnector *conn) {
+        const auto lock { LLockGuard() };
         auto *output { static_cast<LDRMOutput*>(conn->userData)->output() };
         seat()->imp()->handleOutputUnplugged(output);
         CZVectorUtils::RemoveOneUnordered(m_outputs, output);
