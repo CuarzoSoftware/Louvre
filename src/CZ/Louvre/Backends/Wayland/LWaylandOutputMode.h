@@ -15,7 +15,7 @@ public:
     LWaylandOutputMode(LWaylandOutput *output) noexcept : m_output(output) {}
     LOutput *output() const noexcept override;
     SkISize size() const noexcept override { return m_size; };
-    UInt32 refreshRate() const noexcept override { return 60; };
+    UInt32 refreshRate() const noexcept override { return 60000; }; // mHz
     bool isPreferred() const noexcept override { return true; };
 private:
     friend class LWaylandOutput;

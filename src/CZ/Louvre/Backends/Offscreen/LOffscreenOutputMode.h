@@ -19,7 +19,7 @@ public:
     bool isPreferred() const noexcept override { return true; };
 
     SkISize m_size;
-    UInt32 m_refreshRate { 60 };
+    UInt32 m_refreshRate { 60000 }; // mHz, as LOutputMode::refreshRate()
 private:
     CZWeak<LOffscreenOutput> m_output;
 };
