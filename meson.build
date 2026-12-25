@@ -118,7 +118,9 @@ protocols = [
     'Tablet',
     'WaylandDRM',
     'DRMSyncObj',
-    'PrivateHandle'
+    'PrivateHandle',
+    'PointerConstraints',
+    'AppMenu'
 ]
 
 foreach p : protocols
