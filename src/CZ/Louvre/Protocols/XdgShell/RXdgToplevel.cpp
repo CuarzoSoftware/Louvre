@@ -87,7 +87,7 @@ void RXdgToplevel::set_parent(wl_client */*client*/, wl_resource *resource, wl_r
     {
         auto *parentRes { static_cast<RXdgToplevel*>(wl_resource_get_user_data(parent)) };
 
-        if (parentRes->toplevelRole()->surface()->isSubchildOf(res.toplevelRole()->surface()))
+        if (parentRes == &res || parentRes->toplevelRole()->surface()->isSubchildOf(res.toplevelRole()->surface()))
         {
             res.postError(XDG_TOPLEVEL_ERROR_INVALID_PARENT, "Invalid xdg_toplevel parent");
             return;
