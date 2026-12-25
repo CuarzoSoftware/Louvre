@@ -70,6 +70,7 @@ public:
         CZWeak<LGlobal> BackgroundEffectManager;
         CZWeak<LGlobal> LvrSvgPathManager;
         CZWeak<LGlobal> LvrPrivateHandleManager;
+        CZWeak<LGlobal> AppMenuManager;
 
         CZWeak<LGlobal> WlrOutputManager;
         CZWeak<LGlobal> WlrGammaControlManager;

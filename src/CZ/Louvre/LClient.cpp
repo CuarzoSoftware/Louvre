@@ -377,6 +377,11 @@ const std::vector<PrivateHandle::GPrivateHandleManager *> LClient::privateHandle
     return imp()->privateHandleManagerGlobals;
 }
 
+const std::vector<AppMenu::GAppMenuManager *> &LClient::appMenuManagerGlobals() const noexcept
+{
+    return imp()->appMenuManagerGlobals;
+}
+
 
 const LClient::EventHistory &LClient::eventHistory() const noexcept
 {

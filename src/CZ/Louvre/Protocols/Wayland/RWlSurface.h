@@ -35,6 +35,12 @@ public:
         return m_contentTypeRes;
     }
 
+    /// The last one that set an address
+    AppMenu::RAppMenu *appMenuRes() const noexcept
+    {
+        return m_appMenuRes;
+    }
+
     /******************** REQUESTS ********************/
 
     static void attach(wl_client *client, wl_resource *resource, wl_resource *buffer, Int32 x, Int32 y);
@@ -79,6 +85,7 @@ private:
     friend class CZ::Protocols::FractionalScale::RFractionalScale;
     friend class CZ::Protocols::TearingControl::RTearingControl;
     friend class CZ::Protocols::ContentType::RWpContentTypeV1;
+    friend class CZ::Protocols::AppMenu::RAppMenu;
     RWlSurface(GCompositor *compositorRes, UInt32 id);
     ~RWlSurface();
     std::unique_ptr<LSurface> m_surface;
@@ -86,6 +93,7 @@ private:
     CZWeak<FractionalScale::RFractionalScale> m_fractionalScaleRes;
     CZWeak<TearingControl::RTearingControl> m_tearingControlRes;
     CZWeak<ContentType::RWpContentTypeV1> m_contentTypeRes;
+    CZWeak<AppMenu::RAppMenu> m_appMenuRes;
 };
 
 #endif // CZ_RWLSURFACE_H

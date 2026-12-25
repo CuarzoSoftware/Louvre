@@ -47,6 +47,7 @@
 #define LOUVRE_BACKGROUND_BLUR_MANAGER_VERSION 2
 #define LOUVRE_BACKGROUND_EFFECT_MANAGER_VERSION 1
 #define LOUVRE_PRIVATE_HANDLE_MANAGER_VERSION 1
+#define LOUVRE_APP_MENU_MANAGER_VERSION 1
 #define LOUVRE_INVISIBLE_REGION_MANAGER_VERSION 1
 #define LOUVRE_CURSOR_SHAPE_MANAGER_VERSION 2
 #define LOUVRE_WL_DRM_VERSION 2
@@ -442,6 +443,13 @@ namespace CZ
         namespace PrivateHandle
         {
             class GPrivateHandleManager;
+        }
+
+        namespace AppMenu
+        {
+            class GAppMenuManager;
+
+            class RAppMenu;
         }
 
         namespace CursorShape

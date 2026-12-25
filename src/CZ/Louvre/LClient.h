@@ -517,6 +517,12 @@ public:
      */
     const std::vector<Protocols::PrivateHandle::GPrivateHandleManager*> privateHandleManagerGlobals() const noexcept;
 
+    /**
+     * Resources created when the client binds to the
+     * org_kde_kwin_appmenu_manager global of the KDE AppMenu protocol.
+     */
+    const std::vector<Protocols::AppMenu::GAppMenuManager*> &appMenuManagerGlobals() const noexcept;
+
     LPRIVATE_IMP_UNIQUE(LClient)
     void postErrorPrivate(wl_resource *resource, UInt32 code, const std::string &message);
 };

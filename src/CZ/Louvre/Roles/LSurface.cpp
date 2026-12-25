@@ -253,6 +253,11 @@ RContentType LSurface::contentType() const noexcept
     return imp()->current.contentType;
 }
 
+const LSurface::AppMenu &LSurface::appMenu() const noexcept
+{
+    return imp()->appMenu;
+}
+
 void LSurface::repaintOutputs() noexcept
 {
     for (LOutput *o : outputs())

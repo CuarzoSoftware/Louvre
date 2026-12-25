@@ -65,6 +65,7 @@ public:
     std::vector<WaylandDRM::GWlDRM*> wlDRMGlobals;
     std::vector<DRMSyncObj::GDRMSyncObjManager*> drmSyncObjManagerGlobals;
     std::vector<PrivateHandle::GPrivateHandleManager*> privateHandleManagerGlobals;
+    std::vector<AppMenu::GAppMenuManager*> appMenuManagerGlobals;
 
     bool pendingDestroyLater { false };
     bool destroyed { false };

@@ -106,6 +106,10 @@ LPRIVATE_CLASS(LSurface)
     Wayland::RWlSurface *surfaceResource      { nullptr };
     CZWeak<Protocols::XdgShell::RXdgSurface> xdgSurface;
 
+    /* Not double-buffered, see RAppMenu */
+    AppMenu appMenu;
+    void setAppMenu(const AppMenu &appMenu) noexcept;
+
     /* Committed and applied */
     Committed current;
 

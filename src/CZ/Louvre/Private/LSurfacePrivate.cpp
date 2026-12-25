@@ -1237,3 +1237,12 @@ void LSurface::LSurfacePrivate::sendDMAFeedback() noexcept
         it++;
     }
 }
+
+void LSurface::LSurfacePrivate::setAppMenu(const AppMenu &menu) noexcept
+{
+    if (appMenu == menu)
+        return;
+
+    appMenu = menu;
+    surfaceResource->surface()->appMenuChanged();
+}

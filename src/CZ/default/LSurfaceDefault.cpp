@@ -177,6 +177,13 @@ void LSurface::contentTypeChanged()
 }
 //! [contentTypeChanged]
 
+//! [appMenuChanged]
+void LSurface::appMenuChanged()
+{
+    /* No default implementation */
+}
+//! [appMenuChanged]
+
 void LSurface::commitEvent(const LSurfaceCommitEvent &e) noexcept
 {
     using Changes = LSurfaceCommitEvent::Changes;

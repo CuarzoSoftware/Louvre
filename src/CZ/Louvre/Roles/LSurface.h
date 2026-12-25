@@ -403,6 +403,32 @@ public:
     RContentType contentType() const noexcept;
 
     /**
+     * @brief Where the client exports the menu bar of a window, on the D-Bus session bus.
+     *
+     * @see appMenu()
+     */
+    struct AppMenu
+    {
+        std::string serviceName; ///< Bus name of the client, usually its unique one.
+        std::string objectPath;  ///< Path of the object implementing `com.canonical.dbusmenu`.
+
+        bool operator==(const AppMenu &other) const noexcept = default;
+    };
+
+    /**
+     * @brief Address of the menu bar of the window, empty strings if it has none.
+     *
+     * Set by clients using the KDE AppMenu protocol (`org_kde_kwin_appmenu`). They aren't validated.
+     *
+     * @note Its global (Protocols::AppMenu::GAppMenuManager) isn't created by default, because clients may
+     *       stop showing their menu bar if there's something else to show it. Create it with
+     *       LCompositor::createGlobal() if there's a global menu bar.
+     *
+     * @see appMenuChanged()
+     */
+    const AppMenu &appMenu() const noexcept;
+
+    /**
      * @brief Notify the client when the surface enters an output
      *
      * This method notifies the surface's client that the surface has become visible within the display area of a specific output.
@@ -915,6 +941,16 @@ public:
      * @snippet LSurfaceDefault.cpp contentTypeChanged
      */
     virtual void contentTypeChanged();
+
+    /**
+     * @brief Notifies a change of the menu bar address
+     *
+     * This event is triggered when the appMenu() property changes.
+     *
+     * #### Default Implementation
+     * @snippet LSurfaceDefault.cpp appMenuChanged
+     */
+    virtual void appMenuChanged();
 
     virtual void commitEvent(const LSurfaceCommitEvent &e) noexcept;
     virtual bool event(const CZEvent &e) noexcept override;
