@@ -76,7 +76,7 @@ void RXdgImportedBase::unparentChild() noexcept
 
     // Only if it's still the exported toplevel's child (the client may have set another parent
     // with xdg_toplevel.set_parent since).
-    if (parent && child->surface()->parent() == parent->surface())
+    if (parent && (child->surface()->parent() == parent->surface() || child->m_requestedParent.get() == parent))
         child->setParent(nullptr);
 
     if (child->m_foreignParent.get() == parent)

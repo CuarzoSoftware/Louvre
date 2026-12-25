@@ -1132,8 +1132,16 @@ void LSurface::LSurfacePrivate::applyCommit(Uncommitted &pending) noexcept
     if (!ref)
         return;
 
+    const bool mappingChanged { changes.has(Changes::MappingChanged) };
     CZCore::Get()->sendEvent(LSurfaceCommitEvent(changes), *ref.get());
+
+    if (!ref)
+        return;
+
     changes.set(Changes::NoChanges);
+
+    if (mappingChanged && surface->mapped() && surface->toplevel())
+        surface->toplevel()->adoptWaitingChildren();
 }
 
 void LSurface::LSurfacePrivate::setLayer(LSurfaceLayer newLayer) noexcept

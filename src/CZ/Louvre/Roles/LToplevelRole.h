@@ -1000,6 +1000,7 @@ public:
 
 private:
     friend class LCompositor;
+    friend class LSurface;
     friend class LPopupRole;
     friend class LToplevelResizeSession;
     friend class LForeignToplevelController;
@@ -1035,6 +1036,7 @@ private:
     void setTitle(const char *title) noexcept;
     void setAppId(const char *appId) noexcept;
     void setParent(LToplevelRole *parent) noexcept;
+    void adoptWaitingChildren() noexcept;
 
     State m_current {};
     State m_pending {};
@@ -1048,6 +1050,7 @@ private:
     std::list<LPopupRole*> m_childPopups;
     std::list<LToplevelRole*> m_childToplevels;
     std::list<LToplevelRole*>::iterator m_parentLink;
+    CZWeak<LToplevelRole> m_requestedParent; // Not mapped yet: set once it is (see adoptWaitingChildren())
 
     // Guaranteed to be supported by xdg_toplevel v1
     CZBitset<CZWindowState> m_supportedWindowStates { CZWinActivated | CZWinMaximized | CZWinFullscreen | CZWinResizing };

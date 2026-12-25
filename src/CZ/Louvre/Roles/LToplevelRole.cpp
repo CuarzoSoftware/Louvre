@@ -311,6 +311,8 @@ void LToplevelRole::setParent(LToplevelRole *parent) noexcept
     auto *newParent { parent && parent->surface()->mapped() ? parent : nullptr };
     auto *oldParent { surface()->parent() ? surface()->parent()->toplevel() : nullptr };
 
+    m_requestedParent.reset(newParent ? nullptr : parent);
+
     if (newParent == oldParent)
         return;
 
@@ -327,6 +329,34 @@ void LToplevelRole::setParent(LToplevelRole *parent) noexcept
         surface()->imp()->setParent(nullptr);
 
     handleParentChange();
+}
+
+// By the spec, a parent that isn't mapped is the same as none, but apps opening a dialog along with their
+// main window (e.g. GTK ones) set it before the main window's first buffer, and don't set it again
+void LToplevelRole::adoptWaitingChildren() noexcept
+{
+    std::vector<CZWeak<LToplevelRole>> children;
+
+    for (LSurface *s : compositor()->surfaces())
+        if (s->toplevel() && s->toplevel()->m_requestedParent.get() == this)
+            children.emplace_back(s->toplevel());
+
+    CZWeak<LToplevelRole> ref { this };
+
+    for (auto &child : children)
+    {
+        if (!ref || !surface()->mapped())
+            return;
+
+        if (!child || child->m_requestedParent.get() != this)
+            continue;
+
+        // No cycles: this one may have become its descendant since
+        if (child.get() == this || surface()->isSubchildOf(child->surface()))
+            child->m_requestedParent.reset();
+        else
+            child->setParent(this);
+    }
 }
 
 void LToplevelRole::handleParentChange() noexcept
