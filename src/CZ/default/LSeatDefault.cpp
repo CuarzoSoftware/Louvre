@@ -5,6 +5,7 @@
 #include <CZ/Louvre/Seat/LPointer.h>
 #include <CZ/Louvre/Seat/LKeyboard.h>
 #include <CZ/Louvre/Seat/LTouch.h>
+#include <CZ/Louvre/Seat/LTablet.h>
 #include <CZ/Louvre/Cursor/LCursor.h>
 #include <CZ/Louvre/LLog.h>
 #include <CZ/Core/CZCore.h>
@@ -177,6 +178,8 @@ bool LSeat::event(const CZEvent &e) noexcept
             cz->sendEvent(e, *keyboard());
         else if (e.isTouchEvent())
             cz->sendEvent(e, *touch());
+        else if (e.isTabletEvent())
+            cz->sendEvent(e, *tablet());
     }
 
     return LFactoryObject::event(e);

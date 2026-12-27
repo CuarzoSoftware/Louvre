@@ -45,7 +45,7 @@ private:
     ~RDataDevice() noexcept = default;
 
     CZWeak<GSeat> m_seatRes;
-    UInt32 m_enterSerial;
+    UInt32 m_enterSerial { 0 }; // 0: nothing was dragged over the client yet
 };
 
 #endif // RDATADEVICE_H

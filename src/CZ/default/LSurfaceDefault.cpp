@@ -1,6 +1,7 @@
 #include <CZ/Core/Events/CZTouchFrameEvent.h>
 #include <CZ/Louvre/Roles/LSurface.h>
 #include <CZ/Louvre/Seat/LTouch.h>
+#include <CZ/Louvre/Seat/LTablet.h>
 #include <CZ/Louvre/Seat/LTouchPoint.h>
 #include <CZ/Louvre/Seat/LOutput.h>
 #include <CZ/Louvre/Seat/LSeat.h>
@@ -60,6 +61,8 @@ void LSurface::mappingChanged()
 
         if (hasKeyboardFocus())
             seat()->pointer()->setFocus(nullptr);
+
+        seat()->tablet()->clearFocus(this);
 
         bool hadTouchPoint { false };
 

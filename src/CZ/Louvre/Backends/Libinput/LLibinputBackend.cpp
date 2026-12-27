@@ -1,4 +1,5 @@
 #include <CZ/Louvre/Seat/LTouch.h>
+#include <CZ/Louvre/Seat/LTablet.h>
 #include <CZ/Louvre/Backends/DRM/LDRMBackend.h>
 #include <CZ/Louvre/LCompositor.h>
 #include <CZ/Louvre/Seat/LOutput.h>
@@ -29,6 +30,7 @@
 #include <CZ/Core/CZInputDevice.h>
 #include <CZ/Core/CZCore.h>
 #include <unistd.h>
+#include <utility>
 
 using namespace CZ;
 
@@ -46,17 +48,45 @@ const static libinput_interface LibinputIface
     }
 };
 
-static UInt32 DeviceCapabilities(libinput_device *dev)
+static CZBitset<CZInputDevice::Capability> DeviceCapabilities(libinput_device *dev)
 {
-    UInt32 caps { 0 };
-
-    for (UInt32 cap = 0; cap <= LIBINPUT_DEVICE_CAP_SWITCH; cap++)
+    // The bits of CZInputDevice::Capability aren't in the order of libinput's enum
+    static constexpr std::pair<libinput_device_capability, CZInputDevice::Capability> Capabilities[]
     {
-        if (libinput_device_has_capability(dev, (libinput_device_capability)cap))
-            caps |= (1 << cap);
-    }
+        { LIBINPUT_DEVICE_CAP_POINTER,     CZInputDevice::Pointer },
+        { LIBINPUT_DEVICE_CAP_KEYBOARD,    CZInputDevice::Keyboard },
+        { LIBINPUT_DEVICE_CAP_TOUCH,       CZInputDevice::Touch },
+        { LIBINPUT_DEVICE_CAP_TABLET_TOOL, CZInputDevice::TabletTool },
+        { LIBINPUT_DEVICE_CAP_TABLET_PAD,  CZInputDevice::TabletPad },
+        { LIBINPUT_DEVICE_CAP_GESTURE,     CZInputDevice::Gestures },
+        { LIBINPUT_DEVICE_CAP_SWITCH,      CZInputDevice::Switch }
+    };
+
+    CZBitset<CZInputDevice::Capability> caps;
+
+    for (const auto &[native, cap] : Capabilities)
+        if (libinput_device_has_capability(dev, native))
+            caps.add(cap);
 
     return caps;
+}
+
+static void SetupDevice(libinput_device *dev, CZInputDevice &device) noexcept
+{
+    double width, height;
+
+    if (libinput_device_get_size(dev, &width, &height) == 0)
+        device.sizeMm.set(width, height);
+
+    if (const char *output { libinput_device_get_output_name(dev) })
+        device.outputName = output;
+
+    device.path = std::string("/dev/input/") + libinput_device_get_sysname(dev);
+    device.groupId = reinterpret_cast<uintptr_t>(libinput_device_get_device_group(dev));
+    device.padInfo = LLibinputTablet::PadInfo(dev);
+#ifdef LOUVRE_LIBINPUT_1_26
+    device.busType = libinput_device_get_id_bustype(dev);
+#endif
 }
 
 int LDRMBackend::inputOpenDevice(const char *path, int flags) noexcept
@@ -497,7 +527,9 @@ void LDRMBackend::inputDispatch() noexcept
                     libinput_device_get_id_product(dev),
                     CZInputDevice::NativeHandleType::Libinput,
                     (CZInputDevice::NativeHandle)dev)) };
+            SetupDevice(dev, **inputDevice.first);
             libinput_device_set_user_data(dev, (std::shared_ptr<CZInputDevice>*)&(*inputDevice.first));
+            seat.tablet()->devicePlugged(*inputDevice.first);
             seat.inputDevicePlugged(*inputDevice.first);
             break;
         }
@@ -507,11 +539,15 @@ void LDRMBackend::inputDispatch() noexcept
             assert(it != m_inputDevices.end());
             it->get()->nativeHandle = {};
             it->get()->nativeHandleType = CZInputDevice::NativeHandleType::None;
+            m_tablet.deviceRemoved(it->get());
+            seat.tablet()->deviceUnplugged(*it);
             seat.inputDeviceUnplugged(*it);
             m_inputDevices.erase(it);
             break;
         }
         default:
+            if (auto *device { static_cast<std::shared_ptr<CZInputDevice>*>(libinput_device_get_user_data(dev)) })
+                m_tablet.dispatch(ev, *device, seat);
             break;
         }
 

@@ -218,6 +218,8 @@ void LDRMBackend::unit() noexcept
 
     m_libinputEventSource.reset();
 
+    m_tablet.clear();
+
     if (m_libinput)
     {
         libinput_unref(m_libinput);

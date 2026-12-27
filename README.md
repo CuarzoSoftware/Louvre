@@ -69,6 +69,7 @@ This approach lets you see results from day one, potentially easing the learning
 - Relative Pointer
 - Session Lock
 - Single Pixel Buffer
+- Tablet
 - Tearing Control
 - Viewporter
 - Wayland

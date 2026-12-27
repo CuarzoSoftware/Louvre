@@ -56,63 +56,13 @@ void RPointer::set_cursor(wl_client */*client*/, wl_resource *resource, UInt32 s
         return;
     }
 
-    if (wlSurface)
-    {
-        const RWlSurface *surfaceRes { static_cast<RWlSurface*>(wl_resource_get_user_data(wlSurface)) };
-        LSurface &surface { *surfaceRes->surface() };
-        LCursorRole *cursorRole { surface.cursorRole() };
-        bool hadRole { true };
+    auto source { LCursorRole::MakeSource(pointerRes, WL_POINTER_ERROR_ROLE, wlSurface, { hotspot_x, hotspot_y }, client.eventHistory().pointer.enter.copy()) };
 
-        if (!cursorRole)
-        {
-            if (!surface.imp()->canHostRole())
-            {
-                pointerRes.postError(WL_POINTER_ERROR_ROLE, "Given wl_surface has another role.");
-                return;
-            }
-
-            LCursorRole::Params cursorRoleParams { &surface };
-            cursorRole = LFactory::createObject<LCursorRole>(&cursorRoleParams);
-            hadRole = false;
-        }
-
-        cursorRole->m_hotspot.fX = hotspot_x;
-        cursorRole->m_hotspot.fY = hotspot_y;
-        cursorRole->m_hotspotB.set(
-            cursorRole->m_hotspot.x() * surface.scale(),
-            cursorRole->m_hotspot.y() * surface.scale());
-
-        if (!hadRole)
-        {
-            surface.imp()->notifyRoleChange();
-            surface.imp()->setLayer(LLayerOverlay);
-        }
-
-        if (surface.image())
-        {
-            cursorRole->m_cursor->m_image = surface.image();
-            cursorRole->m_cursor->m_visibility = LCursorSource::Visible;
-        }
-        else
-        {
-            cursorRole->m_cursor->m_visibility = LRoleCursorSource::Hidden;
-
-        }
-
-        cursorRole->m_cursor->m_hotspot = cursorRole->m_hotspotB;
-        cursorRole->m_cursor->m_triggeringEvent = client.eventHistory().pointer.enter.copy();
-        client.imp()->cursor = cursorRole->m_cursor;
-        seat()->pointer()->setCursorRequest(cursorRole->m_cursor);
+    if (!source)
         return;
-    }
-    else
-    {
-        auto source { LRoleCursorSource::MakeDefault(&client) };
-        client.imp()->cursor = source;
-        source->m_triggeringEvent = client.eventHistory().pointer.enter.copy();
-        source->m_visibility = LRoleCursorSource::Hidden;
-        seat()->pointer()->setCursorRequest(source);
-    }
+
+    client.imp()->cursor = source;
+    seat()->pointer()->setCursorRequest(source);
 }
 
 #if LOUVRE_WL_SEAT_VERSION >= 3

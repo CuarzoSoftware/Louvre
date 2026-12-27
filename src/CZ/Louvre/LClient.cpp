@@ -44,6 +44,7 @@ LClient::LClient(const void *params) noexcept : LFactoryObject(FactoryObjectType
     {
         imp()->eventHistory.pointer.button[i].serial = 0;
         imp()->eventHistory.keyboard.key[i].serial = 0;
+        imp()->eventHistory.tablet.button[i].serial = 0;
     }
 
     imp()->eventHistory.pointer.enter.serial = 0;
@@ -58,6 +59,9 @@ LClient::LClient(const void *params) noexcept : LFactoryObject(FactoryObjectType
     imp()->eventHistory.keyboard.enter.serial = 0;
     imp()->eventHistory.keyboard.leave.serial = 0;
     imp()->eventHistory.keyboard.modifiers.serial = 0;
+
+    imp()->eventHistory.tablet.enter.serial = 0;
+    imp()->eventHistory.tablet.down.serial = 0;
 
 retryPrivateHandle:
     imp()->privateHandle = GenPrivateHandle(32);
@@ -134,8 +138,17 @@ const CZEvent *LClient::findEventBySerial(UInt32 serial) const noexcept
         if (it->serial == serial)
             return &(*it);
 
+    if (imp()->eventHistory.tablet.enter.serial == serial)
+        return &imp()->eventHistory.tablet.enter;
+    else if (imp()->eventHistory.tablet.down.serial == serial)
+        return &imp()->eventHistory.tablet.down;
+
+    for (UInt8 i = 0; i < 5; i++)
+        if (imp()->eventHistory.tablet.button[i].serial == serial)
+            return &imp()->eventHistory.tablet.button[i];
+
     for (auto *seat : seatGlobals())
-        if (seat->dataDeviceRes() && seat->dataDeviceRes()->enterSerial() == serial)
+        if (serial != 0 && seat->dataDeviceRes() && seat->dataDeviceRes()->enterSerial() == serial)
             return &imp()->eventHistory.keyboard.enter;
 
     return nullptr;
@@ -265,6 +278,11 @@ const std::vector<RelativePointer::GRelativePointerManager *> &LClient::relative
 const std::vector<PointerGestures::GPointerGestures *> &LClient::pointerGesturesGlobals() const noexcept
 {
     return imp()->pointerGesturesGlobals;
+}
+
+const std::vector<Tablet::GTabletManager *> &LClient::tabletManagerGlobals() const noexcept
+{
+    return imp()->tabletManagerGlobals;
 }
 
 const std::vector<SessionLock::GSessionLockManager *> &LClient::sessionLockManagerGlobals() const noexcept

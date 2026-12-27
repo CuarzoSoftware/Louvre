@@ -8,6 +8,7 @@
 #include <CZ/Louvre/Private/LKeyboardPrivate.h>
 #include <CZ/Louvre/Private/LSurfacePrivate.h>
 #include <CZ/Louvre/Seat/LClipboard.h>
+#include <CZ/Louvre/Seat/LTablet.h>
 #include <CZ/Louvre/LObject.h>
 #include <CZ/Louvre/LCompositor.h>
 #include <CZ/Louvre/Seat/LDND.h>
@@ -51,6 +52,9 @@ LKeyboard::LKeyboard(const void *params) noexcept : LFactoryObject(FactoryObject
     imp()->focus.setOnDestroyCallback([this](auto)
     {
         focusChanged();
+
+        if (seat()->tablet())
+            seat()->tablet()->keyboardFocusChanged();
     });
 }
 
@@ -199,7 +203,12 @@ void LKeyboard::setFocus(LSurface *surface)
     }
 
     if (prev.get() != focus())
+    {
         focusChanged();
+
+        if (seat()->tablet())
+            seat()->tablet()->keyboardFocusChanged();
+    }
 }
 
 void LKeyboard::sendKeyEvent(const CZKeyboardKeyEvent &event) noexcept

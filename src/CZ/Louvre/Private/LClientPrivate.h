@@ -43,6 +43,7 @@ public:
     std::vector<TearingControl::GTearingControlManager*> tearingControlManagerGlobals;
     std::vector<RelativePointer::GRelativePointerManager*> relativePointerManagerGlobals;
     std::vector<PointerGestures::GPointerGestures*> pointerGesturesGlobals;
+    std::vector<Tablet::GTabletManager*> tabletManagerGlobals;
     std::vector<SessionLock::GSessionLockManager*> sessionLockManagerGlobals;
     std::vector<PointerConstraints::GPointerConstraints*> pointerConstraintsGlobals;
     std::vector<LayerShell::GLayerShell*> layerShellGlobals;

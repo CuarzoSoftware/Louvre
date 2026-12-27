@@ -2,6 +2,8 @@
 #include <CZ/Louvre/Private/LSurfacePrivate.h>
 #include <CZ/Louvre/Private/LPointerPrivate.h>
 #include <CZ/Louvre/Private/LClientPrivate.h>
+#include <CZ/Louvre/Private/LFactory.h>
+#include <CZ/Louvre/Protocols/Wayland/RWlSurface.h>
 #include <CZ/Louvre/Roles/LCursorRole.h>
 #include <CZ/Louvre/Cursor/LRoleCursorSource.h>
 #include <CZ/Louvre/Cursor/LImageCursorSource.h>
@@ -37,6 +39,55 @@ LCursorRole::~LCursorRole() noexcept
         cursor()->setSource({});
         cursor()->setVisible(true);
     }
+}
+
+std::shared_ptr<LRoleCursorSource> LCursorRole::MakeSource(LResource &resource, UInt32 roleError, wl_resource *wlSurface,
+    SkIPoint hotspot, std::shared_ptr<CZEvent> triggeringEvent) noexcept
+{
+    if (!wlSurface)
+    {
+        auto source { LRoleCursorSource::MakeDefault(resource.client()) };
+        source->m_triggeringEvent = std::move(triggeringEvent);
+        source->m_visibility = LCursorSource::Hidden;
+        return source;
+    }
+
+    LSurface &surface { *static_cast<Wayland::RWlSurface*>(wl_resource_get_user_data(wlSurface))->surface() };
+    LCursorRole *role { surface.cursorRole() };
+    const bool hadRole { role != nullptr };
+
+    if (!hadRole)
+    {
+        if (!surface.imp()->canHostRole())
+        {
+            resource.postError(roleError, "Given wl_surface has another role.");
+            return {};
+        }
+
+        LCursorRole::Params params { &surface };
+        role = LFactory::createObject<LCursorRole>(&params);
+    }
+
+    role->m_hotspot = hotspot;
+    role->m_hotspotB.set(hotspot.x() * surface.scale(), hotspot.y() * surface.scale());
+
+    if (!hadRole)
+    {
+        surface.imp()->notifyRoleChange();
+        surface.imp()->setLayer(LLayerOverlay);
+    }
+
+    if (surface.image())
+    {
+        role->m_cursor->m_image = surface.image();
+        role->m_cursor->m_visibility = LCursorSource::Visible;
+    }
+    else
+        role->m_cursor->m_visibility = LCursorSource::Hidden;
+
+    role->m_cursor->m_hotspot = role->m_hotspotB;
+    role->m_cursor->m_triggeringEvent = std::move(triggeringEvent);
+    return role->m_cursor;
 }
 
 void LCursorRole::applyCommit() noexcept

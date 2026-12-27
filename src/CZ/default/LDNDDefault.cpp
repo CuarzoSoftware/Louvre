@@ -8,6 +8,8 @@
 #include <CZ/Louvre/Seat/LTouch.h>
 #include <CZ/Core/Events/CZTouchDownEvent.h>
 #include <CZ/Louvre/Seat/LTouchPoint.h>
+#include <CZ/Louvre/Seat/LTablet.h>
+#include <CZ/Louvre/Seat/LTabletTool.h>
 #include <CZ/Louvre/Manager/LSessionLockManager.h>
 
 using namespace CZ;
@@ -21,8 +23,24 @@ void LDND::startDragRequest()
         return;
     }
 
+    // Tip of a tablet tool
+    if (triggeringEvent().isTabletEvent())
+    {
+        LTabletTool *tool { seat()->tablet()->findTool(triggeringEvent()) };
+
+        if (tool && tool->isDown() && tool->focus() == origin())
+        {
+            // The client stops getting its events and the pointer drives the session, until the tip is lifted
+            tool->continueAsPointer();
+
+            if (icon())
+                icon()->surface()->setPos(cursor()->pos());
+
+            return;
+        }
+    }
     // Left pointer button click
-    if (!triggeringEvent().isTouchEvent() && origin()->hasPointerFocus() && seat()->pointer()->isButtonPressed(BTN_LEFT))
+    else if (!triggeringEvent().isTouchEvent() && origin()->hasPointerFocus() && seat()->pointer()->isButtonPressed(BTN_LEFT))
     {
         seat()->pointer()->setDraggingSurface(nullptr);
 

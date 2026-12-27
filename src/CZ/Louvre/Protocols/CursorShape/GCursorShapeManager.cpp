@@ -1,6 +1,7 @@
 #include <CZ/Louvre/Protocols/CursorShape/cursor-shape-v1.h>
 #include <CZ/Louvre/Protocols/CursorShape/GCursorShapeManager.h>
 #include <CZ/Louvre/Protocols/CursorShape/RCursorShapeDevice.h>
+#include <CZ/Louvre/Protocols/Tablet/RTabletTool.h>
 #include <CZ/Louvre/Private/LClientPrivate.h>
 #include <CZ/Louvre/Seat/LSeat.h>
 #include <CZ/Louvre/LCompositor.h>
@@ -65,11 +66,8 @@ void GCursorShapeManager::get_pointer(wl_client */*client*/, wl_resource *resour
     new RCursorShapeDevice(manager, RCursorShapeDevice::Pointer, id);
 }
 
-void GCursorShapeManager::get_tablet_tool_v2(wl_client *client, wl_resource *resource, UInt32 id, wl_resource *tabletTool)
+void GCursorShapeManager::get_tablet_tool_v2(wl_client */*client*/, wl_resource *resource, UInt32 id, wl_resource *tabletTool)
 {
-    /* TODO: Implement tablet protocol */
-    CZ_UNUSED(client)
-    CZ_UNUSED(resource)
-    CZ_UNUSED(id)
-    CZ_UNUSED(tabletTool)
+    auto *manager { static_cast<GCursorShapeManager*>(wl_resource_get_user_data(resource)) };
+    new RCursorShapeDevice(manager, RCursorShapeDevice::Tablet, id, static_cast<Protocols::Tablet::RTabletTool*>(wl_resource_get_user_data(tabletTool)));
 }

@@ -5,6 +5,7 @@
 #include <CZ/Louvre/Seat/LKeyboard.h>
 #include <CZ/Louvre/Seat/LTouch.h>
 #include <CZ/Louvre/Seat/LTouchPoint.h>
+#include <CZ/Louvre/Seat/LTablet.h>
 #include <algorithm>
 
 using namespace CZ;
@@ -27,6 +28,8 @@ void LActivationTokenManager::createTokenRequest()
             const auto &touchPoints { seat()->touch()->touchPoints() };
             allowed = std::any_of(touchPoints.begin(), touchPoints.end(), [this](LTouchPoint *tp) { return tp->surface() && tp->surface()->client() == token()->creator();});
         }
+        else if (token()->triggeringEvent()->isTabletEvent())
+            allowed = seat()->tablet()->clientHasTool(*token()->triggeringEvent(), token()->creator());
     }
 
     if (!allowed)
@@ -52,6 +55,8 @@ void LActivationTokenManager::activateSurfaceRequest(LSurface *surface)
             const auto &touchPoints { seat()->touch()->touchPoints() };
             allowed = std::any_of(touchPoints.begin(), touchPoints.end(), [this](LTouchPoint *tp) { return tp->surface() && tp->surface()->client() == token()->creator();});
         }
+        else if (token()->triggeringEvent()->isTabletEvent())
+            allowed = seat()->tablet()->clientHasTool(*token()->triggeringEvent(), token()->creator());
     }
 
     if (allowed)

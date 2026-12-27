@@ -7,6 +7,7 @@
 #include <CZ/Louvre/Private/LOutputPrivate.h>
 #include <CZ/Louvre/Private/LLockGuard.h>
 #include <CZ/Louvre/Backends/LBackend.h>
+#include <CZ/Louvre/Seat/LTablet.h>
 #include <CZ/Core/CZEventSource.h>
 #include <CZ/Louvre/LClient.h>
 #include <CZ/Louvre/LLog.h>
@@ -47,6 +48,9 @@ void LSeat::LSeatPrivate::seatDisabled(libseat *seat, void *data)
 
     if (compositor()->state() != LCompositor::Initialized)
         return;
+
+    // The events of what is lifted meanwhile won't arrive
+    lseat->tablet()->cancel();
 
     LLog(CZInfo, CZLN, "Seat %s disabled", libseat_seat_name(seat));
     lseat->enabledChanged();

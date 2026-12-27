@@ -8,6 +8,7 @@
 #include <CZ/Louvre/Seat/LKeyboard.h>
 #include <CZ/Louvre/Seat/LPointer.h>
 #include <CZ/Louvre/Seat/LTouch.h>
+#include <CZ/Louvre/Seat/LTablet.h>
 #include <CZ/Louvre/Seat/LDND.h>
 
 using namespace CZ;
@@ -33,6 +34,7 @@ void LSessionLockManager::stateChanged()
     case Locked:
         seat()->dnd()->cancel();
         seat()->touch()->sendCancelEvent({});
+        seat()->tablet()->clearFocus();
         seat()->keyboard()->setGrab(nullptr);
         seat()->pointer()->setDraggingSurface(nullptr);
 

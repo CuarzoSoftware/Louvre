@@ -15,6 +15,7 @@
 #include <CZ/Louvre/Protocols/XdgDecoration/GXdgDecorationManager.h>
 #include <CZ/Louvre/Protocols/GammaControl/GZwlrGammaControlManagerV1.h>
 #include <CZ/Louvre/Protocols/PointerGestures/GPointerGestures.h>
+#include <CZ/Louvre/Protocols/Tablet/GTabletManager.h>
 #include <CZ/Louvre/Protocols/SessionLock/GSessionLockManager.h>
 #include <CZ/Louvre/Protocols/ContentType/GWpContentTypeManagerV1.h>
 #include <CZ/Louvre/Protocols/IdleInhibit/GIdleInhibitManager.h>
@@ -87,6 +88,9 @@ bool LCompositor::createGlobalsRequest()
 
     // Allows clients to receive swipe, pinch, and hold pointer gestures
     createGlobal<PointerGestures::GPointerGestures>();
+
+    // Allows clients to receive the events of graphics tablets (e.g. the pressure of a pen)
+    createGlobal<Tablet::GTabletManager>();
 
     // Enables drag & drop and clipboard data sharing between clients
     createGlobal<Wayland::GDataDeviceManager>();

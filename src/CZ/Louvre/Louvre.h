@@ -50,6 +50,7 @@
 #define LOUVRE_APP_MENU_MANAGER_VERSION 1
 #define LOUVRE_INVISIBLE_REGION_MANAGER_VERSION 1
 #define LOUVRE_CURSOR_SHAPE_MANAGER_VERSION 2
+#define LOUVRE_TABLET_MANAGER_VERSION 2
 #define LOUVRE_WL_DRM_VERSION 2
 #define LOUVRE_DRM_SYNC_OBJ_MANAGER_VERSION 1
 
@@ -129,6 +130,9 @@ namespace CZ
     class LKeyboard;
     class LTouch;
     class LTouchPoint;
+    class LTablet;
+    class LTabletTool;
+    class LTabletPad;
     class LDND;
     class LDNDSession;
     class LClipboard;
@@ -162,6 +166,7 @@ namespace CZ
     class LBackend;
     class LBackendOutput;
     class LDRMBackend;
+    class LLibinputTablet;
     class LWaylandBackend;
     class LOffscreenBackend;
 
@@ -300,6 +305,20 @@ namespace CZ
             class RGestureSwipe;
             class RGesturePinch;
             class RGestureHold;
+        };
+
+        namespace Tablet
+        {
+            class GTabletManager;
+
+            class RTabletSeat;
+            class RTablet;
+            class RTabletTool;
+            class RTabletPad;
+            class RTabletPadGroup;
+            class RTabletPadRing;
+            class RTabletPadStrip;
+            class RTabletPadDial;
         };
 
         namespace RelativePointer
@@ -491,7 +510,7 @@ namespace CZ
     /**
      * @brief Gets the compositor's seat.
      *
-     * The seat provides access to the LClipboard, LDND, LPointer, LKeyboard, LTouch, and LOutput instances.
+     * The seat provides access to the LClipboard, LDND, LPointer, LKeyboard, LTouch, LTablet, and LOutput instances.
      *
      * @warning Must be accessed within or after the LCompositor::initialized() event.
      *

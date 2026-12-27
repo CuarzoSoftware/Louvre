@@ -1,7 +1,8 @@
-#include "LLog.h"
+#include <CZ/Louvre/LLog.h>
 #include <CZ/Louvre/Protocols/CursorShape/cursor-shape-v1.h>
 #include <CZ/Louvre/Protocols/CursorShape/GCursorShapeManager.h>
 #include <CZ/Louvre/Protocols/CursorShape/RCursorShapeDevice.h>
+#include <CZ/Louvre/Protocols/Tablet/RTabletTool.h>
 #include <CZ/Louvre/Private/LClientPrivate.h>
 #include <CZ/Louvre/Seat/LSeat.h>
 #include <CZ/Louvre/Seat/LPointer.h>
@@ -28,7 +29,11 @@ void RCursorShapeDevice::set_shape(wl_client */*client*/, wl_resource *resource,
     auto &res { *static_cast<RCursorShapeDevice*>(wl_resource_get_user_data(resource)) };
     const auto *event { res.client()->findEventBySerial(serial) };
 
-    if (!event)
+    // A tablet tool: only while it's over the client, with the serial of that event
+    const bool validTool { res.type() != Tablet ||
+        (res.m_tabletTool && res.m_tabletTool->entered() && res.m_tabletTool->enterSerial() == serial) };
+
+    if (!event || !validTool)
     {
         LLog(CZTrace, CZLN, "Request ignored (invalid serial)");
         return;
@@ -41,6 +46,13 @@ void RCursorShapeDevice::set_shape(wl_client */*client*/, wl_resource *resource,
     }
 
     auto source { LShapeCursorSource::MakeClient((CZCursorShape)shape, res.client(), event->copy()) };
+
+    if (res.type() == Tablet)
+    {
+        res.m_tabletTool->setCursor(source);
+        return;
+    }
+
     res.client()->imp()->cursor = source;
     seat()->pointer()->setCursorRequest(source);
 }
@@ -49,7 +61,8 @@ RCursorShapeDevice::RCursorShapeDevice
     (
         GCursorShapeManager *manager,
         Type type,
-        UInt32 id
+        UInt32 id,
+        Protocols::Tablet::RTabletTool *tabletTool
     ) noexcept
     :LResource
     (
@@ -59,5 +72,6 @@ RCursorShapeDevice::RCursorShapeDevice
         id,
         &imp
     ),
-    m_type(type)
+    m_type(type),
+    m_tabletTool(tabletTool)
 {}

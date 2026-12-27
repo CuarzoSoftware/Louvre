@@ -87,6 +87,9 @@ public:
         /// Represents the LTouch class.
         LTouch,
 
+        /// Represents the LTablet class.
+        LTablet,
+
         /// Represents the LClipboard class.
         LClipboard,
 

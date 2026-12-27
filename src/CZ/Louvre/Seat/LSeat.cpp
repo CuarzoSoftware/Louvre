@@ -48,6 +48,7 @@ LSeat::LSeat(const void *params) : LFactoryObject(FactoryObjectType), LPRIVATE_I
     LFactory::createObject<LPointer>(&m_pointer);
     LFactory::createObject<LKeyboard>(&m_keyboard);
     LFactory::createObject<LTouch>(&m_touch);
+    LFactory::createObject<LTablet>(&m_tablet);
     LFactory::createObject<LClipboard>(&m_clipboard);
     imp()->enabled = true;
 }

@@ -5,6 +5,7 @@
 #include <CZ/Core/Events/CZTouchDownEvent.h>
 #include <CZ/Louvre/Seat/LTouchPoint.h>
 #include <CZ/Louvre/Seat/LTouch.h>
+#include <CZ/Louvre/Seat/LTablet.h>
 #include <CZ/Louvre/Roles/LPositioner.h>
 #include <CZ/Louvre/Seat/LSeat.h>
 #include <CZ/Louvre/Seat/LKeyboard.h>
@@ -68,6 +69,11 @@ void LPopupRole::grabKeyboardRequest(const CZEvent &triggeringEvent)
             return;
 
         if (touchPoint->surface()->client() != surface()->client())
+            return;
+    }
+    else if (triggeringEvent.isTabletEvent())
+    {
+        if (!seat()->tablet()->clientHasTool(triggeringEvent, surface()->client()))
             return;
     }
 

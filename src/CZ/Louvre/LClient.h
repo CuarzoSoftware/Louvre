@@ -24,6 +24,9 @@
 #include <CZ/Core/Events/CZTouchUpEvent.h>
 #include <CZ/Core/Events/CZTouchFrameEvent.h>
 #include <CZ/Core/Events/CZTouchCancelEvent.h>
+#include <CZ/Core/Events/CZTabletToolEnterEvent.h>
+#include <CZ/Core/Events/CZTabletToolTipEvent.h>
+#include <CZ/Core/Events/CZTabletToolButtonEvent.h>
 #include <format>
 
 /**
@@ -95,6 +98,23 @@ public:
     };
 
     /**
+     * @brief Tablet tool (e.g. a pen) event history.
+     *
+     * The tool of each event is CZTabletToolSample::tool, in its CZInputEvent::pen.
+     */
+    struct TabletHistory
+    {
+        CZTabletToolEnterEvent enter; ///< Sent when a tool is over a surface.
+        CZTabletToolTipEvent down; ///< Sent when the tip of a tool touches the tablet.
+
+        /// Ring buffer of the last 5 button events.
+        CZTabletToolButtonEvent button[5];
+
+        /// Current index of the button ring buffer.
+        UInt8 buttonIndex { 0 };
+    };
+
+    /**
      * @brief Structure containing the last events sent to the client.
      *
      * This structure only contains event types that have a serial number in
@@ -110,6 +130,9 @@ public:
 
         /// Touch event history.
         TouchHistory touch;
+
+        /// Tablet event history.
+        TabletHistory tablet;
     };
 
     /**
@@ -368,6 +391,13 @@ public:
      * of the Pointer Gestures protocol.
      */
     const std::vector<Protocols::PointerGestures::GPointerGestures*> &pointerGesturesGlobals() const noexcept;
+
+    /**
+     * Resources created when the client binds to the
+     * [zwp_tablet_manager_v2](https://wayland.app/protocols/tablet-v2#zwp_tablet_manager_v2) global
+     * of the Tablet protocol.
+     */
+    const std::vector<Protocols::Tablet::GTabletManager*> &tabletManagerGlobals() const noexcept;
 
     /**
      * Resources created when the client binds to the

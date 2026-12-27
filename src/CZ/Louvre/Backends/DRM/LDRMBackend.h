@@ -2,6 +2,7 @@
 #define LDRMBACKEND_H
 
 #include <CZ/Louvre/Backends/LBackend.h>
+#include <CZ/Louvre/Backends/Libinput/LLibinputTablet.h>
 #include <CZ/SRM/SRM.h>
 #include <CZ/Core/CZEventSource.h>
 #include <libinput.h>
@@ -60,6 +61,7 @@ protected:
     std::shared_ptr<CZEventSource> m_libinputEventSource;
     std::set<std::shared_ptr<CZInputDevice>> m_inputDevices;
     std::vector<SeatDevice> m_inputSeatDevices;
+    LLibinputTablet m_tablet;
     clockid_t m_presentationClock;
 };
 

@@ -75,6 +75,13 @@ public:
 
 private:
     friend class Protocols::Wayland::RPointer;
+    friend class Protocols::Tablet::RTabletTool;
+
+    /* The cursor for a set_cursor request: the surface (which gets the role) or, if nullptr, a hidden one.
+     * Returns nullptr if the surface has another role (roleError is sent to the client). */
+    static std::shared_ptr<LRoleCursorSource> MakeSource(LResource &resource, UInt32 roleError, wl_resource *surface,
+        SkIPoint hotspot, std::shared_ptr<CZEvent> triggeringEvent) noexcept;
+
     void applyCommit() noexcept override;
     void cacheCommit() noexcept override;
     void handleSurfaceOffset(Int32 x, Int32 y) override;

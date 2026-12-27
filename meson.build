@@ -72,6 +72,7 @@ header_dirs = [
     ['src/CZ/Louvre/Seat', 'Seat'],
     ['src/CZ/Louvre/Backends', 'Backends'],
     ['src/CZ/Louvre/Backends/DRM', 'Backends/DRM'],
+    ['src/CZ/Louvre/Backends/Libinput', 'Backends/Libinput'],
     ['src/CZ/Louvre/Backends/Wayland', 'Backends/Wayland'],
     ['src/CZ/Louvre/Backends/Offscreen', 'Backends/Offscreen']
 ]
@@ -149,11 +150,19 @@ deps = [
     libseat_dep,
 ]
 
+louvre_args = []
+
+# Tablet pad dials and the bus type of devices
+if input_dep.version().version_compare('>= 1.26.0')
+    louvre_args += '-DLOUVRE_LIBINPUT_1_26'
+endif
+
 cz_louvre = library(
     'cz-louvre',
     sources : run_command('find', 'src/CZ', '-type', 'f', '-name', '*[.cpp,.c]', check : false).stdout().strip().split('\n'),
     include_directories : include_paths,
     dependencies : deps,
+    cpp_args : louvre_args,
     soversion: VERSION_MAJOR,
     install : true)
 

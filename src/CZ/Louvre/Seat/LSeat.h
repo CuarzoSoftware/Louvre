@@ -184,6 +184,16 @@ public:
     }
 
     /**
+     * @brief Access to graphics tablet events.
+     *
+     * Access to the LTablet instance used to receive the events of tablet tools (e.g. pens) from the backend.
+     */
+    LTablet *tablet() const noexcept
+    {
+        return m_tablet;
+    }
+
+    /**
      * @brief Access to the drag & drop session manager.
      */
     LDND *dnd() const noexcept
@@ -462,6 +472,7 @@ public:
     LPointer *m_pointer { nullptr };
     LKeyboard *m_keyboard { nullptr };
     LTouch *m_touch { nullptr };
+    LTablet *m_tablet { nullptr };
     LDND *m_dnd { nullptr };
     LClipboard *m_clipboard { nullptr };
 };

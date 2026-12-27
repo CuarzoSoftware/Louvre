@@ -103,11 +103,11 @@ public:
     void setGrab(LSurface *surface) noexcept;
 
     /**
-     * @brief Keeps track of the surface pressed by the main pointer button.
+     * @brief Keeps track of the surface pressed by the left or middle pointer button.
      *
      * This is just a utility used by the default LPointer implementation to ensure that pointer focus remains
-     * on a surface while it's being actively pressed by the left pointer button, for example, during text selection, even
-     * if the pointer moves outside the surface boundaries.\n
+     * on a surface while it's being actively pressed by the left or middle pointer button, for example, during text selection
+     * or panning, even if the pointer moves outside the surface boundaries.\n
      *
      * @note This is unrelated to drag & drop sessions.
      *
@@ -118,9 +118,9 @@ public:
     void setDraggingSurface(LSurface *surface) noexcept;
 
     /**
-     * @brief Surface being actively pressed by the main pointer button.
+     * @brief Surface being actively pressed by the left or middle pointer button.
      *
-     * This method returns the surface that is currently being actively pressed by the main pointer button.
+     * This method returns the surface that is currently being actively pressed by the left or middle pointer button.
      *
      * @returns The surface being pressed or `nullptr`.
      *
@@ -155,6 +155,8 @@ public:
 
     /**
      * @brief Sends a pointer button event to the currently focused surface.
+     *
+     * Releases are only sent to the client that got the press, others are ignored.
      */
     void sendButtonEvent(const CZPointerButtonEvent &event);
 

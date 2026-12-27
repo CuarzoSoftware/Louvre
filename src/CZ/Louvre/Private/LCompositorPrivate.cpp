@@ -17,6 +17,7 @@
 #include <CZ/Louvre/Seat/LKeyboard.h>
 #include <CZ/Louvre/Seat/LPointer.h>
 #include <CZ/Louvre/Seat/LTouch.h>
+#include <CZ/Louvre/Seat/LTablet.h>
 #include <CZ/Louvre/Cursor/LCursor.h>
 #include <CZ/Louvre/LGlobal.h>
 #include <CZ/Louvre/LLog.h>
@@ -253,6 +254,9 @@ void LCompositor::LCompositorPrivate::unitSeat()
         if (seat->touch())
             compositor()->onAnticipatedObjectDestruction(seat->touch());
 
+        if (seat->tablet())
+            compositor()->onAnticipatedObjectDestruction(seat->tablet());
+
         if (seat->dnd())
             compositor()->onAnticipatedObjectDestruction(seat->dnd());
 
@@ -282,6 +286,13 @@ void LCompositor::LCompositorPrivate::unitSeat()
             delete seat->m_touch;
             seat->m_touch = nullptr;
             LLog(CZDebug, "LTouch uninitialized successfully");
+        }
+
+        if (seat->tablet())
+        {
+            delete seat->m_tablet;
+            seat->m_tablet = nullptr;
+            LLog(CZDebug, "LTablet uninitialized successfully");
         }
 
         if (seat->dnd())

@@ -10,6 +10,8 @@
 #include <CZ/Louvre/Seat/LPointer.h>
 #include <CZ/Louvre/Seat/LKeyboard.h>
 #include <CZ/Louvre/Seat/LTouch.h>
+#include <CZ/Louvre/Seat/LTablet.h>
+#include <CZ/Louvre/Seat/LTabletTool.h>
 #include <CZ/Louvre/Seat/LSeat.h>
 #include <CZ/Louvre/Seat/LOutput.h>
 #include <CZ/Louvre/Cursor/LCursor.h>
@@ -51,6 +53,21 @@ void LToplevelRole::startMoveRequest(const CZEvent &triggeringEvent)
 
         const SkPoint initDragPoint { LTouch::toGlobal(activeOutput, touchPoint->pos()) };
         moveSession().start(triggeringEvent, SkIPoint::Make(initDragPoint.x(), initDragPoint.y()));
+    }
+    else if (triggeringEvent.isTabletEvent())
+    {
+        LTabletTool *tool { seat()->tablet()->findTool(triggeringEvent) };
+
+        // Only while its tip is down on this toplevel
+        if (!tool || !triggeringEvent.typeIsAnyOf(CZEvent::Type::TabletToolTip) || !tool->isDown() || !tool->focus())
+            return;
+
+        if (tool->focus() != surface() && !(tool->focus()->subsurface() && tool->focus()->isSubchildOf(surface())))
+            return;
+
+        // The client stops getting its events and the pointer drives the session, until the tip is lifted
+        tool->continueAsPointer();
+        moveSession().start(triggeringEvent, SkIPoint(cursor()->pos().x(), cursor()->pos().y()));
     }
     else if (seat()->pointer()->focus()
              && (surface()->hasPointerFocus()
@@ -101,6 +118,21 @@ void LToplevelRole::startResizeRequest(const CZEvent &triggeringEvent, CZBitset<
         const SkPoint initDragPoint { LTouch::toGlobal(activeOutput, touchPoint->pos()) };
 
         resizeSession().start(triggeringEvent, edge, SkIPoint(initDragPoint.x(), initDragPoint.y()));
+    }
+    else if (triggeringEvent.isTabletEvent())
+    {
+        LTabletTool *tool { seat()->tablet()->findTool(triggeringEvent) };
+
+        // Only while its tip is down on this toplevel
+        if (!tool || !triggeringEvent.typeIsAnyOf(CZEvent::Type::TabletToolTip) || !tool->isDown() || !tool->focus())
+            return;
+
+        if (tool->focus() != surface() && !(tool->focus()->subsurface() && tool->focus()->isSubchildOf(surface())))
+            return;
+
+        // The client stops getting its events and the pointer drives the session, until the tip is lifted
+        tool->continueAsPointer();
+        resizeSession().start(triggeringEvent, edge, SkIPoint(cursor()->pos().x(), cursor()->pos().y()));
     }
     else if (seat()->pointer()->focus()
              && (surface()->hasPointerFocus()
@@ -457,6 +489,8 @@ void LToplevelRole::minimizedChanged()
 
         if (surface()->hasPointerFocus())
             seat()->pointer()->setFocus(nullptr);
+
+        seat()->tablet()->clearFocus(surface());
 
         if (surface()->hasKeyboardFocus())
             seat()->keyboard()->setFocus(nullptr);

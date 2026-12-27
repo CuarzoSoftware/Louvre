@@ -151,6 +151,21 @@ void LPointer::sendButtonEvent(const CZPointerButtonEvent &event)
     if (!focus())
         return;
 
+    // A release is only for the client that got the press, e.g. not for a window the pointer was moved to meanwhile
+    if (event.pressed)
+        imp()->pressedOn[event.button].reset(focus()->client());
+    else
+    {
+        const auto it { imp()->pressedOn.find(event.button) };
+        const bool gotPress { it != imp()->pressedOn.end() && it->second.get() == focus()->client() };
+
+        if (it != imp()->pressedOn.end())
+            imp()->pressedOn.erase(it);
+
+        if (!gotPress)
+            return;
+    }
+
     for (auto gSeat : focus()->client()->seatGlobals())
     {
         for (auto rPointer : gSeat->pointerRes())

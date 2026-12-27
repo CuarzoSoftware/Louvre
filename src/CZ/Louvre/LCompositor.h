@@ -50,6 +50,7 @@ public:
         CZWeak<LGlobal> RelativePointerManager;
         CZWeak<LGlobal> PointerGestures;
         CZWeak<LGlobal> PointerConstraints;
+        CZWeak<LGlobal> TabletManager;
         CZWeak<LGlobal> ForeignToplevelList;
         CZWeak<LGlobal> ForeignToplevelImageCaptureSourceManager;
         CZWeak<LGlobal> OutputImageCaptureSourceManager;
@@ -192,7 +193,7 @@ public:
     /**
      * @brief Gets the compositor seat.
      *
-     * The seat provides access to the LPointer, LKeyboard, LTouch, and LOutput instances.
+     * The seat provides access to the LPointer, LKeyboard, LTouch, LTablet, and LOutput instances.
      *
      * @return A pointer to the LSeat instance.
      */

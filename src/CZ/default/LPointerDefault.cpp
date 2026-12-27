@@ -122,7 +122,7 @@ void LPointer::pointerMoveEvent(const CZPointerMoveEvent &event)
     if (activeMoving)
         return;
 
-    // If a surface had the left pointer button held down
+    // If a surface had the left or middle pointer button held down
     if (draggingSurface())
     {
         event.pos = cursor()->pos() - SkPoint(draggingSurface()->rolePos().x(), draggingSurface()->rolePos().y());
@@ -190,8 +190,32 @@ void LPointer::pointerButtonEvent(const CZPointerButtonEvent &event)
         return;
     }
 
+    // Stop pointer toplevel resizing and moving sessions, also when no surface has the pointer
+    if (!event.pressed && event.button == BTN_LEFT)
+    {
+        for (auto it = seat()->toplevelResizeSessions().begin(); it != seat()->toplevelResizeSessions().end();)
+        {
+            if (!(*it)->triggeringEvent().isTouchEvent())
+                it = (*it)->stop();
+            else
+                it++;
+        }
+
+        for (auto it = seat()->toplevelMoveSessions().begin(); it != seat()->toplevelMoveSessions().end();)
+        {
+            if (!(*it)->triggeringEvent().isTouchEvent())
+                it = (*it)->stop();
+            else
+                it++;
+        }
+    }
+
     if (!focus())
     {
+        // The release of a press no surface got (or that went away since): not for what's under the cursor
+        if (!event.pressed)
+            return;
+
         LSurface *surface { seat()->surfaceAt(cursor()->pos()) };
 
         if (surface)
@@ -216,9 +240,35 @@ void LPointer::pointerButtonEvent(const CZPointerButtonEvent &event)
         return;
     }
 
+    // Stops sending events to the surface that had a button held down, wherever the cursor is
+    const auto endDragging = [this]
+    {
+        setDraggingSurface(nullptr);
+
+        if (!focus()->pointerConstraintEnabled() &&
+            !focus()->inputRegion().contains(
+                cursor()->pos().x() - focus()->rolePos().x(),
+                cursor()->pos().y() - focus()->rolePos().y()))
+        {
+            setFocus(nullptr);
+            cursor()->setSource({});
+            cursor()->setVisible(true);
+        }
+    };
+
     if (event.button != BTN_LEFT)
     {
+        // The middle button too: apps pan with it. Not the right one, a press may open a menu, with an
+        // item chosen by releasing it there.
+        const bool middle { event.button == BTN_MIDDLE };
+
+        if (middle && event.pressed && !draggingSurface())
+            setDraggingSurface(focus());
+
         sendButtonEvent(event);
+
+        if (middle && !event.pressed && !isButtonPressed(BTN_LEFT))
+            endDragging();
         return;
     }
 
@@ -261,36 +311,8 @@ void LPointer::pointerButtonEvent(const CZPointerButtonEvent &event)
     {
         sendButtonEvent(event);
 
-        // Stop pointer toplevel resizing sessions
-        for (auto it = seat()->toplevelResizeSessions().begin(); it != seat()->toplevelResizeSessions().end();)
-        {
-            if (!(*it)->triggeringEvent().isTouchEvent())
-                it = (*it)->stop();
-            else
-                it++;
-        }
-
-        // Stop pointer toplevel moving sessions
-        for (auto it = seat()->toplevelMoveSessions().begin(); it != seat()->toplevelMoveSessions().end();)
-        {
-            if (!(*it)->triggeringEvent().isTouchEvent())
-                it = (*it)->stop();
-            else
-                it++;
-        }
-
-        // We stop sending events to the surface on which the left button was being held down
-        setDraggingSurface(nullptr);
-
-        if (!focus()->pointerConstraintEnabled() &&
-            !focus()->inputRegion().contains(
-                cursor()->pos().x() - focus()->rolePos().x(),
-                cursor()->pos().y() - focus()->rolePos().y()))
-        {
-            setFocus(nullptr);
-            cursor()->setSource({});
-            cursor()->setVisible(true);
-        }
+        if (!isButtonPressed(BTN_MIDDLE))
+            endDragging();
     }
 }
 //! [pointerButtonEvent]
