@@ -4,7 +4,6 @@
 #include <CZ/Louvre/Seat/LPointer.h>
 #include <CZ/Louvre/Seat/LKeyboard.h>
 #include <CZ/Louvre/Seat/LTouch.h>
-#include <CZ/Louvre/Seat/LTouchPoint.h>
 #include <CZ/Louvre/Seat/LTablet.h>
 
 using namespace CZ;
@@ -17,11 +16,7 @@ bool LClipboard::setClipboardRequest(LClient *client, const CZEvent &triggeringE
     else if (triggeringEvent.isKeyboardEvent())
         return !seat()->keyboard()->focus() || seat()->keyboard()->focus()->client() == client;
     else if (triggeringEvent.isTouchEvent())
-    {
-        for (LTouchPoint *tp : seat()->touch()->touchPoints())
-            if (tp->surface() && tp->surface()->client() == client)
-                return true;
-    }
+        return seat()->touch()->lastTouched(client);
     else if (triggeringEvent.isTabletEvent())
         return seat()->tablet()->clientHasTool(triggeringEvent, client);
 

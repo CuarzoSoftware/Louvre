@@ -3,6 +3,7 @@
 #include <CZ/Louvre/Seat/LSeat.h>
 #include <CZ/Louvre/Seat/LPointer.h>
 #include <CZ/Louvre/Seat/LOutput.h>
+#include <CZ/Louvre/LClient.h>
 #include <cassert>
 
 using namespace CZ;
@@ -62,6 +63,11 @@ LTouchPoint *LTouch::findTouchPoint(Int32 id) const noexcept
             return tp;
 
     return nullptr;
+}
+
+bool LTouch::lastTouched(const LClient *client) const noexcept
+{
+    return client && m_lastClient.get() == client;
 }
 
 SkPoint LTouch::toGlobal(LOutput *output, SkPoint touchPointPos) noexcept

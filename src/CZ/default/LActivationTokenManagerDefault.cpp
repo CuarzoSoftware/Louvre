@@ -4,9 +4,7 @@
 #include <CZ/Louvre/Seat/LPointer.h>
 #include <CZ/Louvre/Seat/LKeyboard.h>
 #include <CZ/Louvre/Seat/LTouch.h>
-#include <CZ/Louvre/Seat/LTouchPoint.h>
 #include <CZ/Louvre/Seat/LTablet.h>
-#include <algorithm>
 
 using namespace CZ;
 
@@ -24,10 +22,7 @@ void LActivationTokenManager::createTokenRequest()
         else if (token()->triggeringEvent()->isKeyboardEvent())
             allowed = seat()->keyboard()->focus() && seat()->keyboard()->focus()->client() == token()->creator();
         else if (token()->triggeringEvent()->isTouchEvent())
-        {
-            const auto &touchPoints { seat()->touch()->touchPoints() };
-            allowed = std::any_of(touchPoints.begin(), touchPoints.end(), [this](LTouchPoint *tp) { return tp->surface() && tp->surface()->client() == token()->creator();});
-        }
+            allowed = seat()->touch()->lastTouched(token()->creator());
         else if (token()->triggeringEvent()->isTabletEvent())
             allowed = seat()->tablet()->clientHasTool(*token()->triggeringEvent(), token()->creator());
     }
@@ -51,10 +46,7 @@ void LActivationTokenManager::activateSurfaceRequest(LSurface *surface)
         else if (token()->triggeringEvent()->isKeyboardEvent())
             allowed = seat()->keyboard()->focus() && seat()->keyboard()->focus()->client() == token()->creator();
         else if (token()->triggeringEvent()->isTouchEvent())
-        {
-            const auto &touchPoints { seat()->touch()->touchPoints() };
-            allowed = std::any_of(touchPoints.begin(), touchPoints.end(), [this](LTouchPoint *tp) { return tp->surface() && tp->surface()->client() == token()->creator();});
-        }
+            allowed = seat()->touch()->lastTouched(token()->creator());
         else if (token()->triggeringEvent()->isTabletEvent())
             allowed = seat()->tablet()->clientHasTool(*token()->triggeringEvent(), token()->creator());
     }

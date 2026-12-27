@@ -15,18 +15,65 @@
 #include <CZ/Louvre/Seat/LOutput.h>
 #include <CZ/Louvre/Roles/LSurface.h>
 #include <CZ/Louvre/Seat/LSeat.h>
+#include <CZ/Louvre/Roles/LToplevelRole.h>
+#include <CZ/Louvre/LCompositor.h>
+#include <CZ/Core/CZInputDevice.h>
+#include <algorithm>
+#include <cmath>
 
 using namespace CZ;
+
+//! [outputFor]
+LOutput *LTouch::outputFor(const CZInputDevice *device) const noexcept
+{
+    const auto &outputs { compositor()->outputs() };
+
+    if (device && !device->outputName.empty())
+        for (LOutput *output : outputs)
+            if (output->name() == device->outputName)
+                return output;
+
+    // The screen it's part of: the one with its size
+    if (device && outputs.size() > 1 && !device->sizeMm.isEmpty())
+    {
+        LOutput *best { nullptr };
+        SkScalar bestDiff { 0.1f };
+
+        for (LOutput *output : outputs)
+        {
+            const SkISize mm { output->mmSize() };
+
+            if (mm.isEmpty())
+                continue;
+
+            const SkScalar diff { std::max(std::abs(device->sizeMm.width() / mm.width() - 1.f), std::abs(device->sizeMm.height() / mm.height() - 1.f)) };
+
+            if (diff < bestDiff)
+            {
+                best = output;
+                bestDiff = diff;
+            }
+        }
+
+        if (best)
+            return best;
+    }
+
+    return cursor()->output();
+}
+//! [outputFor]
 
 //! [touchDownEvent]
 void LTouch::touchDownEvent(const CZTouchDownEvent &event)
 {
-    if (!cursor()->output()) return;
+    LOutput *output { outputFor(event.device.get()) };
+
+    if (!output) return;
 
     const bool sessionLocked { sessionLockManager()->state() != LSessionLockManager::Unlocked };
 
     LTouchPoint *tp { createOrGetTouchPoint(event) };
-    const SkPoint globalPos { toGlobal(cursor()->output(), event.pos) };
+    const SkPoint globalPos { toGlobal(output, event.pos) };
     LSurface *surface { seat()->surfaceAt(globalPos.x(), globalPos.y()) };
 
     if (surface)
@@ -37,15 +84,34 @@ void LTouch::touchDownEvent(const CZTouchDownEvent &event)
         event.localPos.fX = globalPos.x() - surface->rolePos().x();
         event.localPos.fY = globalPos.y() - surface->rolePos().y();
 
-        if (!seat()->keyboard()->focus() || !surface->isSubchildOf(seat()->keyboard()->focus()))
+        const bool inPopup { surface->popup() || surface->isSubchildOf(LSurface::Popup) };
+
+        // Most apps close popups when they get keyboard focus, probably because the parent loses it
+        if (!inPopup)
             seat()->keyboard()->setFocus(surface);
 
         tp->sendDownEvent(event, surface);
-        surface->raise();
+
+        if (surface->toplevel() && !surface->toplevel()->isActivated())
+            surface->toplevel()->configureState(surface->toplevel()->pendingConfiguration().windowState | CZWinActivated);
+
+        // Touched outside of them
+        if (!inPopup)
+            seat()->dismissPopups();
+
+        // Dismissing them may have destroyed it
+        if (!tp->surface())
+            return;
+
+        if (surface->parent())
+            surface->topmostParent()->raise();
+        else
+            surface->raise();
     }
     else
     {
         tp->sendDownEvent(event);
+        seat()->keyboard()->setFocus(nullptr);
         seat()->dismissPopups();
     }
 }
@@ -54,14 +120,16 @@ void LTouch::touchDownEvent(const CZTouchDownEvent &event)
 //! [touchMoveEvent]
 void LTouch::touchMoveEvent(const CZTouchMoveEvent &event)
 {
-    if (!cursor()->output()) return;
+    LOutput *output { outputFor(event.device.get()) };
+
+    if (!output) return;
 
     LTouchPoint *tp { findTouchPoint(event.id) };
 
     if (!tp)
         return;
 
-    const SkPoint globalPos { toGlobal(cursor()->output(), event.pos) };
+    const SkPoint globalPos { toGlobal(output, event.pos) };
 
     // Handle DND session
     LDND &dnd { *seat()->dnd() };

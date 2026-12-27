@@ -3,6 +3,7 @@
 
 #include <CZ/skia/core/SkPoint.h>
 #include <CZ/Louvre/LFactoryObject.h>
+#include <CZ/Core/CZWeak.h>
 
 /**
  * @brief Class for handling touch input events
@@ -100,6 +101,26 @@ public:
     static SkPoint toGlobal(LOutput *output, SkPoint touchPointPos) noexcept;
 
     /**
+     * @brief The output a touch screen is part of.
+     *
+     * The default implementation uses the one named in CZInputDevice::outputName, or the one with the physical
+     * size of the device if there are many, or the one where the cursor is.
+     *
+     * @param device The touch screen, `nullptr` if unknown.
+     *
+     * @snippet LTouchDefault.cpp outputFor
+     */
+    virtual LOutput *outputFor(const CZInputDevice *device) const noexcept;
+
+    /**
+     * @brief Whether the last surface touched is from the given client.
+     *
+     * Also once the finger is lifted, like the pointer focus after a click: used to check the requests of
+     * clients triggered by a touch event (e.g. to set the clipboard).
+     */
+    bool lastTouched(const LClient *client) const noexcept;
+
+    /**
      * @brief Send a frame event to all clients with surfaces assigned to touch points.
      *
      * Clients are expected to wait for this event before processing previously sent touch events.\n
@@ -191,6 +212,7 @@ public:
 private:
     friend class LTouchPoint;
     mutable std::vector<LTouchPoint*> m_touchPoints;
+    CZWeak<LClient> m_lastClient; // See lastTouched()
 };
 
 #endif // LTOUCH_H

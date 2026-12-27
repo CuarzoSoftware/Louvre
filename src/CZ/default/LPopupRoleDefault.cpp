@@ -2,9 +2,6 @@
 #include <CZ/Louvre/Private/LPopupRolePrivate.h>
 #include <CZ/Louvre/Private/LSurfacePrivate.h>
 #include <CZ/Louvre/Manager/LSessionLockManager.h>
-#include <CZ/Core/Events/CZTouchDownEvent.h>
-#include <CZ/Louvre/Seat/LTouchPoint.h>
-#include <CZ/Louvre/Seat/LTouch.h>
 #include <CZ/Louvre/Seat/LTablet.h>
 #include <CZ/Louvre/Roles/LPositioner.h>
 #include <CZ/Louvre/Seat/LSeat.h>
@@ -59,16 +56,8 @@ void LPopupRole::grabKeyboardRequest(const CZEvent &triggeringEvent)
     }
     else if (triggeringEvent.isTouchEvent())
     {
-        if (!triggeringEvent.typeIsAnyOf(CZEvent::Type::TouchDown))
-            return;
-
-        const auto &touchDownEvent { (const CZTouchDownEvent &)triggeringEvent };
-        const auto *touchPoint { seat()->touch()->findTouchPoint(touchDownEvent.id) };
-
-        if (!touchPoint->surface())
-            return;
-
-        if (touchPoint->surface()->client() != surface()->client())
+        // A tap also counts once the finger is lifted (e.g. a button that shows a menu when it's clicked)
+        if (!triggeringEvent.typeIsAnyOf(CZEvent::Type::TouchDown, CZEvent::Type::TouchUp))
             return;
     }
     else if (triggeringEvent.isTabletEvent())

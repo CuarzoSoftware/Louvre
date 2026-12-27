@@ -90,6 +90,7 @@ bool LTouchPoint::sendDownEvent(const CZTouchDownEvent &event, LSurface *surf) n
     }
 
     m_surface.reset(surf);
+    seat()->touch()->m_lastClient.reset(surf ? surf->client() : nullptr);
     sendTouchDownEvent(event);
     return true;
 }
