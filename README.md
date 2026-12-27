@@ -34,10 +34,10 @@ This approach lets you see results from day one, potentially easing the learning
 
 - Explicit Synchronization
 - Fractional Scaling (with optional antialias)
-- Direct Scanout (WIP)
+- Direct Scanout
 - VSync Control
 - Gamma Correction
-- Screencasting (WIP)
+- Screencasting
 - Hybrid-GPUs Support
 - Multi-Session Support
 - Double and Triple Buffering
@@ -46,43 +46,45 @@ This approach lets you see results from day one, potentially easing the learning
 
 ## 🧩 Protocols
 
-- Background Effect
-- Content Type Hint
-- Cursor Shape
-- DRM Lease
-- DRM synchronization object
-- Foreign Toplevel List
-- Fractional Scale
-- Idle Inhibit
-- Idle Notify
-- Image Capture Source
-- Image Copy Capture
-- Mesa Wayland DRM
-- Linux DMA-Buf
-- Lvr Background Blur
-- Lvr Invisible Region
-- Lvr Private Handle
-- Lvr SVG Path
-- Pointer Constraints
-- Pointer Gestures
-- Presentation Time
-- Relative Pointer
-- Session Lock
-- Single Pixel Buffer
-- Tablet
-- Tearing Control
-- Viewporter
-- Wayland
-- Wlr Foreign Toplevel Management
-- Wlr Gamma Control
-- Wlr Layer Shell
-- Wlr Output Management
-- XDG Activation
-- XDG Decoration
-- XDG Foreign (v1 and v2)
-- XDG Output
-- XDG Shell
-- XDG System Bell
+- ext_background_effect_manager_v1
+- ext_foreign_toplevel_list_v1
+- ext_idle_notifier_v1
+- ext_image_capture_source_v1
+- ext_image_copy_capture_manager_v1
+- ext_session_lock_v1
+- lvr_background_blur
+- lvr_invisible_region
+- lvr_private_handle
+- lvr_svg_path
+- org_kde_kwin_appmenu
+- wayland
+- wl_drm
+- wp_content_type_v1
+- wp_cursor_shape_manager_v1
+- wp_drm_lease_v1
+- wp_fractional_scale_v1
+- wp_linux_drm_syncobj_manager_v1
+- wp_presentation
+- wp_single_pixel_buffer_manager_v1
+- wp_tearing_control_v1
+- wp_viewporter
+- xdg_activation_v1
+- xdg_foreign_unstable_v1
+- xdg_foreign_unstable_v2
+- xdg_shell
+- xdg_system_bell_v1
+- zwlr_foreign_toplevel_manager_v1
+- zwlr_gamma_control_v1
+- zwlr_layer_shell_v1
+- zwlr_output_manager_v1
+- zwp_idle_inhibit_manager_v1
+- zwp_linux_dmabuf_v1
+- zwp_pointer_constraints_v1
+- zwp_pointer_gestures_v1
+- zwp_relative_pointer_v1
+- zwp_tablet_v2
+- zxdg_decoration_manager_v1
+- zxdg_output_v1
 
 ## 🕹 Backends
 
@@ -94,4 +96,4 @@ This approach lets you see results from day one, potentially easing the learning
 
 - OpenGL
 - Raster
-- Vulkan (WIP)
+- Vulkan (experimental)
