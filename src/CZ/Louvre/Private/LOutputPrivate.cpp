@@ -1,3 +1,5 @@
+#include <CZ/Louvre/Protocols/WlrOutputManagement/RWlrOutputHead.h>
+#include <CZ/Louvre/Protocols/WlrOutputManagement/RWlrOutputMode.h>
 #include <CZ/Louvre/Protocols/Wayland/GOutput.h>
 #include <CZ/Louvre/Protocols/SessionLock/RSessionLock.h>
 #include <CZ/Louvre/Protocols/PresentationTime/RPresentationFeedback.h>
@@ -46,7 +48,7 @@ void LOutput::LOutputPrivate::backendInitializeGL()
     compositor()->imp()->disablePendingPosixSignals();
     output->imp()->global.reset(compositor()->createGlobal<Protocols::Wayland::GOutput>(0, output));
     output->setScale(output->imp()->fractionalScale);
-    lastPos = rect.topLeft();
+    lastPos = sentPos = rect.topLeft();
     lastSize = rect.size();
     cursor()->updateLater();
     output->imp()->state = LOutput::Initialized;
@@ -90,6 +92,8 @@ void LOutput::LOutputPrivate::backendPaintGL()
 
     stateFlags.remove(PendingRepaint);
     scannedOut = false;
+
+    updateGlobalsPos();
 
     if (lastPos != rect.topLeft())
     {
@@ -190,6 +194,7 @@ void LOutput::LOutputPrivate::backendResizeGL() noexcept
     compositor()->imp()->disablePendingPosixSignals();
 
     output->resizeGL();
+    updateGlobalsPos(); // Moved by resizeGL()
 
     if (lastPos != rect.topLeft())
     {
@@ -750,6 +755,8 @@ void LOutput::LOutputPrivate::updateRect()
 
 void LOutput::LOutputPrivate::updateGlobals()
 {
+    sentPos = rect.topLeft();
+
     for (LClient *c : compositor()->clients())
         for (GOutput *global : c->outputGlobals())
             if (output == global->output())
@@ -760,6 +767,34 @@ void LOutput::LOutputPrivate::updateGlobals()
 
     if (output->sessionLockRole())
         output->sessionLockRole()->configure(output->size());
+}
+
+void LOutput::LOutputPrivate::updateGlobalsPos() noexcept
+{
+    if (sentPos == rect.topLeft())
+        return;
+
+    sentPos = rect.topLeft();
+
+    for (LClient *c : compositor()->clients())
+        for (GOutput *global : c->outputGlobals())
+            if (output == global->output())
+                global->sendPosition();
+}
+
+void LOutput::LOutputPrivate::updateHeadsMode() noexcept
+{
+    for (auto *head : wlrOutputHeads)
+    {
+        for (auto *mode : head->modes())
+        {
+            if (mode->mode() == output->currentMode())
+            {
+                head->currentMode(mode);
+                break;
+            }
+        }
+    }
 }
 
 void LOutput::LOutputPrivate::removeFromSessionLockPendingRepaint() noexcept

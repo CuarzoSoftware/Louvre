@@ -94,6 +94,9 @@ LPRIVATE_CLASS_NO_COPY(LOutput)
     SkIPoint lastPos { 0, 0 };
     SkISize lastSize { 0, 0 };
 
+    // The position clients were last told, see updateGlobalsPos()
+    SkIPoint sentPos { 0, 0 };
+
     void resizeOSSurface() noexcept;
     void damageToBufferCoords() noexcept;
     void blitFramebuffers() noexcept;
@@ -174,6 +177,8 @@ LPRIVATE_CLASS_NO_COPY(LOutput)
     LScanoutResult lastScanoutResult { LScanoutResult::Unsupported };
     void updateRect();
     void updateGlobals();
+    void updateGlobalsPos() noexcept; // Only the position, if it changed since the last time it was sent
+    void updateHeadsMode() noexcept;  // The current mode, to wlr-output-management clients
 
     // Send discard events to unpresented surfaces after a paintGL event
     void handleUnpresentedSurfaces() noexcept;

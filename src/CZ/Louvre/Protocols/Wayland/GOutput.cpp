@@ -125,6 +125,34 @@ void GOutput::sendConfiguration() noexcept
     }
 }
 
+void GOutput::sendPosition() noexcept
+{
+    if (!output())
+        return;
+
+    geometry(
+        output()->pos().x(),
+        output()->pos().y(),
+        output()->mmSize().width(),
+        output()->mmSize().height(),
+        output()->subpixel(),
+        output()->manufacturer().c_str(),
+        output()->model().c_str(),
+        output()->transform());
+
+    for (auto *xdgOutput : xdgOutputRes())
+        xdgOutput->logicalPosition(output()->pos());
+
+    // Same order as in sendConfiguration()
+    const bool hasDone { version() >= 2 };
+
+    for (auto *xdgOutput : xdgOutputRes())
+        if (!hasDone || xdgOutput->version() <= 2)
+            xdgOutput->done();
+
+    done();
+}
+
 void GOutput::geometry(Int32 x, Int32 y, Int32 physicalWidth, Int32 physicalHeight,
                        RSubpixel subpixel, const char *make, const char *model, CZTransform transform) noexcept
 {

@@ -24,6 +24,9 @@ public:
     // Send all events
     void sendConfiguration() noexcept;
 
+    // Send only the position (wl_output.geometry and xdg_output.logical_position)
+    void sendPosition() noexcept;
+
     // Since 1
     void geometry(Int32 x, Int32 y, Int32 physicalWidth, Int32 physicalHeight, RSubpixel subpixel, const char *make, const char *model, CZTransform transform) noexcept;
     void mode(UInt32 flags, Int32 width, Int32 height, Int32 refresh) noexcept;

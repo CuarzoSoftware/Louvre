@@ -232,7 +232,18 @@ int LOutput::setMode(std::shared_ptr<LOutputMode> mode) noexcept
         return 1;
 
     if (imp()->state == Uninitialized)
-        return m_backend->setMode(mode);
+    {
+        const auto ret { m_backend->setMode(mode) };
+
+        // No resize event until initialized: size() would remain that of the previous mode
+        if (ret == 1)
+        {
+            imp()->updateRect();
+            imp()->updateHeadsMode();
+        }
+
+        return ret;
+    }
 
     // Setting output mode from a rendering thread is not allowed
     for (LOutput *o : compositor()->outputs())
@@ -247,20 +258,8 @@ int LOutput::setMode(std::shared_ptr<LOutputMode> mode) noexcept
     if (unlocked)
         LLockGuard::Lock();
 
-    if (ret != 1)
-        return ret;
-
-    for (auto *head : imp()->wlrOutputHeads)
-    {
-        for (auto *mode : head->modes())
-        {
-            if (mode->mode() == currentMode())
-            {
-                head->currentMode(mode);
-                break;
-            }
-        }
-    }
+    if (ret == 1)
+        imp()->updateHeadsMode();
 
     return ret;
 }
