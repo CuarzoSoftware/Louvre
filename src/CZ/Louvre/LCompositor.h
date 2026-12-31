@@ -51,6 +51,9 @@ public:
         CZWeak<LGlobal> PointerGestures;
         CZWeak<LGlobal> PointerConstraints;
         CZWeak<LGlobal> TabletManager;
+        CZWeak<LGlobal> TextInputManager;
+        CZWeak<LGlobal> InputMethodManager;
+        CZWeak<LGlobal> VirtualKeyboardManager;
         CZWeak<LGlobal> ForeignToplevelList;
         CZWeak<LGlobal> ForeignToplevelImageCaptureSourceManager;
         CZWeak<LGlobal> OutputImageCaptureSourceManager;

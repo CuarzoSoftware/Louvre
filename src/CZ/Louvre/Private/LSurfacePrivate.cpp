@@ -1,3 +1,5 @@
+#include <CZ/Louvre/Seat/LSeat.h>
+#include <CZ/Louvre/Seat/LTextInput.h>
 #include <CZ/Louvre/Manager/LImageCaptureSession.h>
 #include <CZ/Louvre/Protocols/PresentationTime/presentation-time.h>
 #include <CZ/Louvre/Protocols/PresentationTime/RPresentationFeedback.h>
@@ -1122,6 +1124,12 @@ void LSurface::LSurfacePrivate::applyCommit(Uncommitted &pending) noexcept
         surface->role()->applyCommit();
 
     surface->backgroundBlur()->handleCommit(changes.has(Changes::SizeChanged));
+
+    if (!ref)
+        return;
+
+    if (seat()->textInput())
+        seat()->textInput()->surfaceCommitted(*surface);
 
     if (!ref)
         return;

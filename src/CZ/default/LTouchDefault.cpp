@@ -84,7 +84,7 @@ void LTouch::touchDownEvent(const CZTouchDownEvent &event)
         event.localPos.fX = globalPos.x() - surface->rolePos().x();
         event.localPos.fY = globalPos.y() - surface->rolePos().y();
 
-        const bool inPopup { surface->popup() || surface->isSubchildOf(LSurface::Popup) };
+        const bool inPopup { surface->isInPopup() };
 
         // Most apps close popups when they get keyboard focus, probably because the parent loses it
         if (!inPopup)

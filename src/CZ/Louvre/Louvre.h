@@ -51,6 +51,9 @@
 #define LOUVRE_INVISIBLE_REGION_MANAGER_VERSION 1
 #define LOUVRE_CURSOR_SHAPE_MANAGER_VERSION 2
 #define LOUVRE_TABLET_MANAGER_VERSION 2
+#define LOUVRE_TEXT_INPUT_MANAGER_VERSION 2
+#define LOUVRE_INPUT_METHOD_MANAGER_VERSION 1
+#define LOUVRE_VIRTUAL_KEYBOARD_MANAGER_VERSION 1
 #define LOUVRE_WL_DRM_VERSION 2
 #define LOUVRE_DRM_SYNC_OBJ_MANAGER_VERSION 1
 
@@ -133,6 +136,7 @@ namespace CZ
     class LTablet;
     class LTabletTool;
     class LTabletPad;
+    class LTextInput;
     class LDND;
     class LDNDSession;
     class LClipboard;
@@ -148,6 +152,7 @@ namespace CZ
     class LSubsurfaceRole;
     class LSessionLockRole;
     class LLayerRole;
+    class LInputPopupRole;
     class LToplevelRole;
     class LToplevelResizeSession;
     class LToplevelMoveSession;
@@ -319,6 +324,29 @@ namespace CZ
             class RTabletPadRing;
             class RTabletPadStrip;
             class RTabletPadDial;
+        };
+
+        namespace TextInput
+        {
+            class GTextInputManager;
+
+            class RTextInput;
+        };
+
+        namespace InputMethod
+        {
+            class GInputMethodManager;
+
+            class RInputMethod;
+            class RInputPopupSurface;
+            class RInputMethodKeyboardGrab;
+        };
+
+        namespace VirtualKeyboard
+        {
+            class GVirtualKeyboardManager;
+
+            class RVirtualKeyboard;
         };
 
         namespace RelativePointer

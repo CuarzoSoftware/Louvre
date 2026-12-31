@@ -187,7 +187,7 @@
  *
  * <center><IMG SRC="https://lh3.googleusercontent.com/pw/ABLVV85bV4h-OcbW1DozgUCQp4PbMoWOd2E2MNRQveEhw5r2p_mjnVRLbziTJ-egMu9D0eSIbMyLNmXECbupfa1gmQZMAidIS1pT5ahbeoL6hcsa6O3QlYc=w2400"></center>
  *
- * Given that you rotated the screen 90° clockwise, it is necessary to apply a transform that rotates the screen 90° counter-clockwise (@ref CZTransform::Rotated90).
+ * Given that you rotated the screen 90° clockwise, it is necessary to apply a transform that rotates the screen 90° counter-clockwise (CZTransform::Rotated90).
  * If you apply this to the pink screen, then you would see the following:
  *
  * <center><IMG SRC="https://lh3.googleusercontent.com/pw/ABLVV84Tm3VGwuNHqbAumAVrzZVgBtKSOo24y8PDk5Y47hIlLmO7uSzIMLeE0f9y-5DOQh1nOI9-qz48c_fnlgkM3CILC-GFB2qttGaE671Xke_jcF6DlVY=w2400"></center>
@@ -480,7 +480,7 @@ public:
     /**
      * @brief Gets the current transform.
      *
-     * The default value is @ref CZTransform::Normal.
+     * The default value is CZTransform::Normal.
      */
     CZTransform transform() const noexcept;
 
@@ -699,10 +699,10 @@ public:
      * @brief Sets the content type hint.
      *
      * This hint is used by some hardware displays to properly adapt to the type of content being displayed.\n
-     * For example, if the @ref RContentType::Game flag is set, a TV connected through an HDMI port may adapt
+     * For example, if the RContentType::Game flag is set, a TV connected through an HDMI port may adapt
      * to reduce latency.
      *
-     * The default value is @ref RContentType::None.
+     * The default value is RContentType::None.
      *
      * Clients using the Content Type Hint protocol can also specify the type of content a given LSurface is displaying.
      *

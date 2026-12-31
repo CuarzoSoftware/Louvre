@@ -401,6 +401,27 @@ public:
 
     /**
      * Resources created when the client binds to the
+     * [zwp_text_input_manager_v3](https://wayland.app/protocols/text-input-unstable-v3#zwp_text_input_manager_v3) global
+     * of the Text Input protocol.
+     */
+    const std::vector<Protocols::TextInput::GTextInputManager*> &textInputManagerGlobals() const noexcept;
+
+    /**
+     * Resources created when the client binds to the
+     * [zwp_input_method_manager_v2](https://wayland.app/protocols/input-method-unstable-v2#zwp_input_method_manager_v2) global
+     * of the Input Method protocol.
+     */
+    const std::vector<Protocols::InputMethod::GInputMethodManager*> &inputMethodManagerGlobals() const noexcept;
+
+    /**
+     * Resources created when the client binds to the
+     * [zwp_virtual_keyboard_manager_v1](https://wayland.app/protocols/virtual-keyboard-unstable-v1#zwp_virtual_keyboard_manager_v1) global
+     * of the Virtual Keyboard protocol.
+     */
+    const std::vector<Protocols::VirtualKeyboard::GVirtualKeyboardManager*> &virtualKeyboardManagerGlobals() const noexcept;
+
+    /**
+     * Resources created when the client binds to the
      * [ext_session_lock_manager_v1](https://wayland.app/protocols/ext-session-lock-v1#ext_session_lock_manager_v1) global
      * of the Session Lock protocol.
      */

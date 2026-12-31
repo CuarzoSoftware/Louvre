@@ -179,6 +179,23 @@ LLayerRole *LSurface::layerRole() const noexcept
         return nullptr;
 }
 
+LInputPopupRole *LSurface::inputPopup() const noexcept
+{
+    if (roleId() == LSurface::Role::InputPopup)
+        return (LInputPopupRole*)imp()->role.get();
+    else
+        return nullptr;
+}
+
+bool LSurface::isInPopup() const noexcept
+{
+    for (const LSurface *s = this; s; s = s->parent())
+        if (s->roleId() == LSurface::Role::Popup || s->roleId() == LSurface::Role::InputPopup)
+            return true;
+
+    return false;
+}
+
 LDNDIconRole *LSurface::dndIcon() const noexcept
 {
     if (roleId() == LSurface::Role::DNDIcon)

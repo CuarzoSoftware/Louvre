@@ -1,3 +1,4 @@
+#include <CZ/Louvre/Seat/LTextInput.h>
 #include <CZ/Louvre/Protocols/SessionLock/ext-session-lock-v1.h>
 #include <CZ/Louvre/Protocols/SessionLock/GSessionLockManager.h>
 #include <CZ/Louvre/Protocols/SessionLock/RSessionLockSurface.h>
@@ -110,6 +111,7 @@ void RSessionLock::unlock_and_destroy(wl_client */*client*/, wl_resource *resour
 
         compositor()->sessionLockManager()->m_sessionLockRes.reset();
         compositor()->sessionLockManager()->m_state = LSessionLockManager::Unlocked;
+        seat()->textInput()->syncFocus();
         compositor()->sessionLockManager()->stateChanged();
     }
 
@@ -150,6 +152,7 @@ bool RSessionLock::makeLockRequest()
             role->surface()->requestNextFrame(false);
         }
 
+        seat()->textInput()->syncFocus(); // Input methods don't get what's typed in the lock screen
         sessionLockManager()->stateChanged();
 
         // The locked event is sent later after all outputs have been repainted

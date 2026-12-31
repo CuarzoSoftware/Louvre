@@ -16,6 +16,9 @@
 #include <CZ/Louvre/Protocols/GammaControl/GZwlrGammaControlManagerV1.h>
 #include <CZ/Louvre/Protocols/PointerGestures/GPointerGestures.h>
 #include <CZ/Louvre/Protocols/Tablet/GTabletManager.h>
+#include <CZ/Louvre/Protocols/TextInput/GTextInputManager.h>
+#include <CZ/Louvre/Protocols/InputMethod/GInputMethodManager.h>
+#include <CZ/Louvre/Protocols/VirtualKeyboard/GVirtualKeyboardManager.h>
 #include <CZ/Louvre/Protocols/SessionLock/GSessionLockManager.h>
 #include <CZ/Louvre/Protocols/ContentType/GWpContentTypeManagerV1.h>
 #include <CZ/Louvre/Protocols/IdleInhibit/GIdleInhibitManager.h>
@@ -91,6 +94,15 @@ bool LCompositor::createGlobalsRequest()
 
     // Allows clients to receive the events of graphics tablets (e.g. the pressure of a pen)
     createGlobal<Tablet::GTabletManager>();
+
+    // Allows clients to tell about the text field being edited, and to get text from input methods
+    createGlobal<TextInput::GTextInputManager>();
+
+    // Allows a client to be the input method (e.g. IBus or Fcitx), which gets what's typed in text fields
+    createGlobal<InputMethod::GInputMethodManager>();
+
+    // Allows clients to send keys to the focused surface (input methods need it for those they don't use)
+    createGlobal<VirtualKeyboard::GVirtualKeyboardManager>();
 
     // Enables drag & drop and clipboard data sharing between clients
     createGlobal<Wayland::GDataDeviceManager>();

@@ -6,6 +6,7 @@
 #include <CZ/Louvre/Seat/LKeyboard.h>
 #include <CZ/Louvre/Seat/LTouch.h>
 #include <CZ/Louvre/Seat/LTablet.h>
+#include <CZ/Louvre/Seat/LTextInput.h>
 #include <CZ/Louvre/Seat/LClipboard.h>
 #include <CZ/Louvre/LCompositor.h>
 

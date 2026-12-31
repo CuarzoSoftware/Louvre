@@ -44,6 +44,9 @@ public:
     std::vector<RelativePointer::GRelativePointerManager*> relativePointerManagerGlobals;
     std::vector<PointerGestures::GPointerGestures*> pointerGesturesGlobals;
     std::vector<Tablet::GTabletManager*> tabletManagerGlobals;
+    std::vector<TextInput::GTextInputManager*> textInputManagerGlobals;
+    std::vector<InputMethod::GInputMethodManager*> inputMethodManagerGlobals;
+    std::vector<VirtualKeyboard::GVirtualKeyboardManager*> virtualKeyboardManagerGlobals;
     std::vector<SessionLock::GSessionLockManager*> sessionLockManagerGlobals;
     std::vector<PointerConstraints::GPointerConstraints*> pointerConstraintsGlobals;
     std::vector<LayerShell::GLayerShell*> layerShellGlobals;

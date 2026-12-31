@@ -228,7 +228,7 @@ void LPointer::pointerButtonEvent(const CZPointerButtonEvent &event)
             setFocus(surface);
             sendButtonEvent(event);
 
-            if (!surface->popup() && !surface->isSubchildOf(LSurface::Popup))
+            if (!surface->isInPopup())
                 seat()->dismissPopups();
         }
         else
@@ -281,7 +281,7 @@ void LPointer::pointerButtonEvent(const CZPointerButtonEvent &event)
 
         // Most apps close popups when they get keyboard focus,
         // probably because the parent loses it
-        if (!focus()->popup() && !focus()->isSubchildOf(LSurface::Popup))
+        if (!focus()->isInPopup())
         {
             seat()->keyboard()->setFocus(focus());
 
@@ -295,7 +295,7 @@ void LPointer::pointerButtonEvent(const CZPointerButtonEvent &event)
         if (focus()->toplevel() && !focus()->toplevel()->isActivated())
             focus()->toplevel()->configureState(focus()->toplevel()->pendingConfiguration().windowState | CZWinActivated);
 
-        if (!focus()->popup() && !focus()->isSubchildOf(LSurface::Popup))
+        if (!focus()->isInPopup())
             seat()->dismissPopups();
 
         if (!focus() || focus() == compositor()->surfaces().back())

@@ -194,6 +194,16 @@ public:
     }
 
     /**
+     * @brief Access to the text field being edited and the input method.
+     *
+     * Access to the LTextInput instance.
+     */
+    LTextInput *textInput() const noexcept
+    {
+        return m_textInput;
+    }
+
+    /**
      * @brief Access to the drag & drop session manager.
      */
     LDND *dnd() const noexcept
@@ -473,6 +483,7 @@ public:
     LKeyboard *m_keyboard { nullptr };
     LTouch *m_touch { nullptr };
     LTablet *m_tablet { nullptr };
+    LTextInput *m_textInput { nullptr };
     LDND *m_dnd { nullptr };
     LClipboard *m_clipboard { nullptr };
 };

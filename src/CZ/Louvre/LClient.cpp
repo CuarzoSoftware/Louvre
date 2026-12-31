@@ -280,6 +280,21 @@ const std::vector<PointerGestures::GPointerGestures *> &LClient::pointerGestures
     return imp()->pointerGesturesGlobals;
 }
 
+const std::vector<TextInput::GTextInputManager *> &LClient::textInputManagerGlobals() const noexcept
+{
+    return imp()->textInputManagerGlobals;
+}
+
+const std::vector<InputMethod::GInputMethodManager *> &LClient::inputMethodManagerGlobals() const noexcept
+{
+    return imp()->inputMethodManagerGlobals;
+}
+
+const std::vector<VirtualKeyboard::GVirtualKeyboardManager *> &LClient::virtualKeyboardManagerGlobals() const noexcept
+{
+    return imp()->virtualKeyboardManagerGlobals;
+}
+
 const std::vector<Tablet::GTabletManager *> &LClient::tabletManagerGlobals() const noexcept
 {
     return imp()->tabletManagerGlobals;

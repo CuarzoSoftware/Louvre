@@ -1,4 +1,5 @@
 #include <CZ/Louvre/Protocols/Wayland/RKeyboard.h>
+#include <CZ/Louvre/Protocols/VirtualKeyboard/RVirtualKeyboard.h>
 #include <CZ/Louvre/Protocols/Wayland/RWlSurface.h>
 #include <CZ/Louvre/Protocols/Wayland/GSeat.h>
 #include <CZ/Louvre/Private/LKeyboardPrivate.h>
@@ -64,6 +65,32 @@ void RKeyboard::release(wl_client */*client*/, wl_resource *resource) noexcept
 void RKeyboard::keymap(UInt32 format, Int32 fd, UInt32 size) noexcept
 {
     wl_keyboard_send_keymap(resource(), format, fd, size);
+}
+
+void RKeyboard::useSeatKeymap() noexcept
+{
+    if (m_virtualKeymap == 0)
+        return;
+
+    m_virtualKeymap = 0;
+
+    if (const auto km { seat()->keyboard()->keymap() })
+        keymap(WL_KEYBOARD_KEYMAP_FORMAT_XKB_V1, km->fd(), km->size());
+}
+
+void RKeyboard::useVirtualKeymap(const VirtualKeyboard::RVirtualKeyboard &keyboard) noexcept
+{
+    if (keyboard.hasSeatKeymap())
+    {
+        useSeatKeymap();
+        return;
+    }
+
+    if (m_virtualKeymap == keyboard.keymapId())
+        return;
+
+    m_virtualKeymap = keyboard.keymapId();
+    keymap(WL_KEYBOARD_KEYMAP_FORMAT_XKB_V1, keyboard.keymapFd(), keyboard.keymapSize());
 }
 
 void RKeyboard::enter(const CZKeyboardEnterEvent &event, RWlSurface *surfaceRes, wl_array *keys) noexcept

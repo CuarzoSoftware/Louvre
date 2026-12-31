@@ -166,7 +166,7 @@ void LTablet::toolTipEvent(LTabletTool &tool, const CZTabletToolTipEvent &event)
     }
 
     // Most apps close popups when they get keyboard focus, probably because the parent loses it
-    const bool isPopup { tool.focus()->popup() || tool.focus()->isSubchildOf(LSurface::Popup) };
+    const bool isPopup { tool.focus()->isInPopup() };
 
     if (!isPopup)
     {

@@ -54,6 +54,7 @@ namespace CZ
  * - LPopupRole (derived from the XDG Shell protocol)
  * - LToplevelRole (derived from the XDG Shell protocol)
  * - LSessionLockRole (derived from the Session Lock protocol)
+ * - LInputPopupRole (derived from the Input Method protocol)
  * - LLayerRole (derived from the Layer Shell protocol)
  *
  * The surface's role can be accessed using the role() method or, if you already know the role in advance or wish to verify whether it matches one of them,
@@ -146,7 +147,10 @@ public:
         SessionLock,
 
         /// LLayerRole
-        Layer
+        Layer,
+
+        /// LInputPopupRole
+        InputPopup
     };
 
     /**
@@ -396,7 +400,7 @@ public:
      * This information can be used, for example, to adapt the compositor behavior and to optimize the functioning
      * of hardware displays when assigned to outputs through LOutput::setContentType().
      *
-     * The default value is @ref RContentType::None.
+     * The default value is RContentType::None.
      *
      * @see LOutput::setContentType() and LSurface::contentTypeChanged()
      */
@@ -686,6 +690,21 @@ public:
      * @returns A pointer to an instance of LLayerRole or `nullptr` if it has a different role.
      */
     LLayerRole *layerRole() const noexcept;
+
+    /**
+     * @brief Input method popup role
+     *
+     * @returns A pointer to an instance of LInputPopupRole or `nullptr` if it has a different role.
+     */
+    LInputPopupRole *inputPopup() const noexcept;
+
+    /**
+     * @brief Whether it's a popup, or is inside one.
+     *
+     * That's an LPopupRole, an LInputPopupRole or a child of any of them. Pressing them shouldn't change the keyboard
+     * focus: most apps close their popups when they lose it.
+     */
+    bool isInPopup() const noexcept;
 
     ///@}
 

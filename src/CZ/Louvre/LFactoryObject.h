@@ -69,6 +69,9 @@ public:
         /// Represents the LLayerRole class.
         LLayerRole,
 
+        /// Represents the LInputPopupRole class.
+        LInputPopupRole,
+
         /// Represents the LClient class.
         LClient,
 
@@ -89,6 +92,9 @@ public:
 
         /// Represents the LTablet class.
         LTablet,
+
+        /// Represents the LTextInput class.
+        LTextInput,
 
         /// Represents the LClipboard class.
         LClipboard,

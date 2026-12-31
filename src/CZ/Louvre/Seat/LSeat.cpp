@@ -49,6 +49,7 @@ LSeat::LSeat(const void *params) : LFactoryObject(FactoryObjectType), LPRIVATE_I
     LFactory::createObject<LKeyboard>(&m_keyboard);
     LFactory::createObject<LTouch>(&m_touch);
     LFactory::createObject<LTablet>(&m_tablet);
+    LFactory::createObject<LTextInput>(&m_textInput);
     LFactory::createObject<LClipboard>(&m_clipboard);
     imp()->enabled = true;
 }
@@ -154,6 +155,7 @@ static LSurface *SurfaceAtTree(LSurface *root, SkIPoint point)
         break;
     }
     case LSurface::Role::SessionLock:
+    case LSurface::Role::InputPopup:
     {
         if ((ret = SurfaceAtSubsurfacesVector(root->subsurfacesAbove(), point)))
             return ret;

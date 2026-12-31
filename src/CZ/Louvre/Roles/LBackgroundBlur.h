@@ -349,7 +349,7 @@ public:
      * The compositor should respond by configuring both the blur state and color hint.
      * If no configuration is explicitly sent, Louvre will automatically apply
      * the current pending configuration values, which default to @ref Disabled for the state
-     * and @ref Unknown for the color hint.
+     * and CZColorScheme::Unknown for the color hint.
      *
      * #### Default implementation
      * @snippet LBackgroundBlurDefault.cpp configureRequest

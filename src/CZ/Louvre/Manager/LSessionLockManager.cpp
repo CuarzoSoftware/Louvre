@@ -1,3 +1,4 @@
+#include <CZ/Louvre/Seat/LTextInput.h>
 #include <CZ/Louvre/Protocols/SessionLock/RSessionLock.h>
 #include <CZ/Louvre/Private/LSurfacePrivate.h>
 #include <CZ/Louvre/Private/LOutputPrivate.h>
@@ -51,6 +52,7 @@ void LSessionLockManager::forceUnlock()
     }
 
     m_state = Unlocked;
+    seat()->textInput()->syncFocus();
     stateChanged();
 }
 
