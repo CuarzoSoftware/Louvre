@@ -10,6 +10,7 @@
 #include <CZ/Core/CZEventSource.h>
 #include <drm_fourcc.h>
 #include <ctime>
+#include <vector>
 
 using namespace CZ;
 using namespace CZ::Protocols::ImageCopyCapture;
@@ -184,6 +185,44 @@ void LImageCaptureFrame::fail(FailReason reason) noexcept
     m_res.failed(static_cast<UInt32>(reason));
 }
 
+// Copies @p region of @p src into the session's staging image, through the CPU
+std::shared_ptr<RImage> LImageCaptureFrame::readableCopy(RImage &src, const SkRegion &region) noexcept
+{
+    auto &staging { m_session.m_staging };
+
+    if (!staging || staging->image()->size() != src.size())
+    {
+        staging = RSurface::Make(src.size(), 1.f, true);
+        m_session.m_stagingFresh = true;
+    }
+
+    if (!staging)
+        return {};
+
+    // Only the bounds of the region are read
+    const SkIRect bounds { region.getBounds() };
+    std::vector<UInt8> pixels(size_t(bounds.width()) * size_t(bounds.height()) * 4);
+
+    RPixelBufferRegion info {};
+    info.pixels = pixels.data();
+    info.stride = bounds.width() * 4;
+    info.format = DRM_FORMAT_ARGB8888;
+    region.translate(-bounds.x(), -bounds.y(), &info.region);
+    info.offset = bounds.topLeft();
+
+    if (!src.readPixels(info))
+        return {};
+
+    // The offset applies to the source, now the pixels
+    info.region = region;
+    info.offset = -bounds.topLeft();
+
+    if (!staging->image()->writePixels(info))
+        return {};
+
+    return staging->image();
+}
+
 bool LImageCaptureFrame::copyFrom(std::shared_ptr<RImage> src, const SkRegion &region) noexcept
 {
     if (!src)
@@ -248,6 +287,15 @@ bool LImageCaptureFrame::copyFrom(std::shared_ptr<RImage> src, const SkRegion &r
         }
 
         return readInto(*staging->image());
+    }
+
+    // Nested, the output images belong to a swapchain that can't be drawn from, only read
+    if (!src->checkDeviceCaps(RImageCap_Src).has(RImageCap_Src))
+    {
+        src = readableCopy(*src, region);
+
+        if (!src)
+            return false;
     }
 
     // dma-buf: draw into the client's buffer

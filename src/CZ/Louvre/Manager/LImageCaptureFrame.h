@@ -93,6 +93,9 @@ private:
     // Copies @p region of @p src (buffer sized, same orientation) into the client's buffer
     bool copyFrom(std::shared_ptr<RImage> src, const SkRegion &region) noexcept;
 
+    // A copy of @p region of @p src that can be drawn, for the images that can only be read
+    std::shared_ptr<RImage> readableCopy(RImage &src, const SkRegion &region) noexcept;
+
     // Completes the frame (the session's damage is consumed now), `ready` sent once m_copied
     // signals (see deliver())
     void sendReady(const SkRegion &damage, CZTransform transform) noexcept;
