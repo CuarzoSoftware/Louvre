@@ -26,6 +26,7 @@ struct Config
     SkIPoint anchorOrigin { SkIPoint::Make(0, 0) };
     SkIPoint popupOrigin { SkIPoint::Make(0, 0) };
     SkIPoint slide { SkIPoint::Make(0, 0) };
+    SkIPoint offset { SkIPoint::Make(0, 0) };
 };
 
 static void invertAnchor(LPositioner::Anchor &anchor, bool x, bool y) noexcept
@@ -96,6 +97,19 @@ static void invertGravity(LPositioner::Gravity &gravity, bool x, bool y) noexcep
         else if (gravity == LPositioner::GravityBottomRight)
             gravity = LPositioner::GravityTopRight;
     }
+}
+
+// The offset too: a gap to the anchor rect is still a gap on the other side
+static void flip(Config &config, bool x, bool y) noexcept
+{
+    invertAnchor(config.anchor, x, y);
+    invertGravity(config.gravity, x, y);
+
+    if (x)
+        config.offset.fX = -config.offset.x();
+
+    if (y)
+        config.offset.fY = -config.offset.y();
 }
 
 static void updateAnchorOrigin(Config &config) noexcept
@@ -190,7 +204,7 @@ static void updatefinalRectPos(Config &config) noexcept
         config.popupOrigin +
         config.slide +
         config.popup->positioner().anchorRect().topLeft() +
-        config.popup->positioner().offset();
+        config.offset;
 
     config.finalRect.offsetTo(finalPos.x(), finalPos.y());
 }
@@ -233,6 +247,7 @@ SkIRect LPopupRole::calculateUnconstrainedRect(const SkIPoint *futureParentPos) 
     conf.popup = this;
     conf.anchor = positioner().anchor();
     conf.gravity = positioner().gravity();
+    conf.offset = positioner().offset();
     conf.finalRect.setSize(positioner().size());
 
     if (futureParentPos)
@@ -259,8 +274,7 @@ SkIRect LPopupRole::calculateUnconstrainedRect(const SkIPoint *futureParentPos) 
     {
         if (positioner().constraintAdjustments().has(LPositioner::FlipX))
         {
-            invertAnchor(conf.anchor, true, false);
-            invertGravity(conf.gravity, true, false);
+            flip(conf, true, false);
             updateConfig(conf);
             constrained = constrainedEdges(conf.finalRect);
 
@@ -271,8 +285,7 @@ SkIRect LPopupRole::calculateUnconstrainedRect(const SkIPoint *futureParentPos) 
             else
             {
                 // Revert
-                invertAnchor(conf.anchor, true, false);
-                invertGravity(conf.gravity, true, false);
+                flip(conf, true, false);
                 updateConfig(conf);
                 constrained = constrainedEdges(conf.finalRect);
             }
@@ -323,8 +336,7 @@ SkIRect LPopupRole::calculateUnconstrainedRect(const SkIPoint *futureParentPos) 
     {
         if (positioner().constraintAdjustments().has(LPositioner::FlipY))
         {
-            invertAnchor(conf.anchor, false, true);
-            invertGravity(conf.gravity, false, true);
+            flip(conf, false, true);
             updateConfig(conf);
             constrained = constrainedEdges(conf.finalRect);
 
@@ -333,8 +345,7 @@ SkIRect LPopupRole::calculateUnconstrainedRect(const SkIPoint *futureParentPos) 
             else
             {
                 // Revert
-                invertAnchor(conf.anchor, false, true);
-                invertGravity(conf.gravity, false, true);
+                flip(conf, false, true);
                 updateConfig(conf);
                 constrained = constrainedEdges(conf.finalRect);
             }

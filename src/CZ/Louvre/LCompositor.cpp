@@ -181,7 +181,6 @@ LCompositor::LCompositor() noexcept : LPRIVATE_INIT_UNIQUE(LCompositor)
 
     LLog(CZDebug, CZLN, "Compositor created");
     imp()->core = CZCore::GetOrMake();
-    imp()->core->m_owner = CZCore::Owner::Louvre;
 }
 
 LCompositor::~LCompositor() noexcept

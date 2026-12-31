@@ -48,7 +48,10 @@ void LToplevelRole::startMoveRequest(const CZEvent &triggeringEvent)
         if (!touchPoint)
             return;
 
-        if (touchPoint->surface() != surface())
+        // Its title bar or borders may be subsurfaces
+        LSurface *touched { touchPoint->surface() };
+
+        if (!touched || (touched != surface() && !(touched->subsurface() && touched->isSubchildOf(surface()))))
             return;
 
         const SkPoint initDragPoint { LTouch::toGlobal(activeOutput, touchPoint->pos()) };
@@ -112,7 +115,10 @@ void LToplevelRole::startResizeRequest(const CZEvent &triggeringEvent, CZBitset<
         if (!touchPoint)
             return;
 
-        if (touchPoint->surface() != surface())
+        // Its title bar or borders may be subsurfaces
+        LSurface *touched { touchPoint->surface() };
+
+        if (!touched || (touched != surface() && !(touched->subsurface() && touched->isSubchildOf(surface()))))
             return;
 
         const SkPoint initDragPoint { LTouch::toGlobal(activeOutput, touchPoint->pos()) };

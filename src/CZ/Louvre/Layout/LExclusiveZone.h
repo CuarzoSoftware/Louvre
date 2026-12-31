@@ -200,7 +200,7 @@ private:
     friend class LOutput;
     void update() noexcept;
     CZWeak<LOutput> m_output;
-    CZEdge m_edge;
+    CZEdge m_edge { CZEdgeNone };
     Int32 m_size { 0 };
     SkIRect m_rect { 0, 0, 0, 0 };
     mutable std::list<LExclusiveZone*>::iterator m_outputLink;

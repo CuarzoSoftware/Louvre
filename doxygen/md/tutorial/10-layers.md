@@ -50,7 +50,7 @@ nested inside the Cuarzo desktop, which already has them, give it a D-Bus sessio
 $ dbus-run-session ./build/my-compositor
 ```
 
-![Desk, Firmament and Shelf, with Levels Pro](https://i.imgur.com/SeZXl5y.jpg)
+![Desk, Firmament and Shelf, with Levels Pro](https://i.imgur.com/HaUVVXz.jpg)
 
 The dock already works: it lists the open windows, and can activate, minimize and close them. It does it through another
 protocol (**wlr-foreign-toplevel-management**), and Louvre calls the same methods of `ToplevelRole` as when the app

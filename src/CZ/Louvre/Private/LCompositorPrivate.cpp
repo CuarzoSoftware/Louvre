@@ -224,7 +224,7 @@ void LCompositor::LCompositorPrivate::unitCompositor()
     unitPosixSignals();
     unitWayland();
     cursor.reset();
-    core->dispatch();
+    core->dispatch(0); // Only what's pending: nothing else may ever wake it up
 
     if (ream)
         ream->clearGarbage();

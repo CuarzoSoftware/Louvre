@@ -5,6 +5,7 @@
 #include <CZ/Louvre/Seat/LTouchPoint.h>
 #include <CZ/Louvre/Seat/LOutput.h>
 #include <CZ/Louvre/Seat/LSeat.h>
+#include <CZ/Louvre/Seat/LKeyboard.h>
 #include <CZ/Louvre/Seat/LPointer.h>
 #include <CZ/Louvre/LCompositor.h>
 #include <CZ/Louvre/Cursor/LCursor.h>
@@ -60,7 +61,7 @@ void LSurface::mappingChanged()
             seat()->pointer()->setFocus(nullptr);
 
         if (hasKeyboardFocus())
-            seat()->pointer()->setFocus(nullptr);
+            seat()->keyboard()->setFocus(nullptr);
 
         seat()->tablet()->clearFocus(this);
 

@@ -75,7 +75,8 @@ void LSessionLockRole::applyCommit() noexcept
         m_cache.pop_front();
     }
 
-    if (!surface()->bufferResource() || !sessionLockSurfaceRes.sessionLockRes())
+    // Not bufferResource(): it's null in commits without a new buffer (e.g. only a frame callback)
+    if (!surface()->hasBuffer() || !sessionLockSurfaceRes.sessionLockRes())
     {
         sessionLockSurfaceRes.postError(
             EXT_SESSION_LOCK_SURFACE_V1_ERROR_NULL_BUFFER,
