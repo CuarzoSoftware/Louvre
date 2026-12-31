@@ -1,4 +1,4 @@
-#include <CZ/Louvre/Protocols/IdleInhibit/idle-inhibit-unstable-v1.h>
+#include <CZ/Louvre/Protocols/idle-inhibit-unstable-v1.h>
 #include <CZ/Louvre/Protocols/IdleInhibit/GIdleInhibitManager.h>
 #include <CZ/Louvre/Protocols/IdleInhibit/RIdleInhibitor.h>
 #include <CZ/Louvre/Protocols/Wayland/RWlSurface.h>

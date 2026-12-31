@@ -1,4 +1,4 @@
-#include <CZ/Louvre/Protocols/PointerGestures/pointer-gestures-unstable-v1.h>
+#include <CZ/Louvre/Protocols/pointer-gestures-unstable-v1.h>
 #include <CZ/Louvre/Protocols/PointerGestures/GPointerGestures.h>
 #include <CZ/Louvre/Protocols/PointerGestures/RGesturePinch.h>
 #include <CZ/Louvre/Protocols/Wayland/RWlSurface.h>

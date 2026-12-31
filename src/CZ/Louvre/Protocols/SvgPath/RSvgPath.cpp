@@ -1,6 +1,6 @@
 #include <CZ/Louvre/Protocols/SvgPath/GSvgPathManager.h>
 #include <CZ/Louvre/Protocols/SvgPath/RSvgPath.h>
-#include <CZ/Louvre/Protocols/SvgPath/lvr-svg-path.h>
+#include <CZ/Louvre/Protocols/lvr-svg-path.h>
 #include <CZ/Louvre/Roles/LSurface.h>
 #include <CZ/skia/utils/SkParsePath.h>
 

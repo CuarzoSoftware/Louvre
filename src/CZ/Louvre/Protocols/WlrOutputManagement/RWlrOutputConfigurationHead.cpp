@@ -1,4 +1,4 @@
-#include <CZ/Louvre/Protocols/WlrOutputManagement/wlr-output-management-unstable-v1.h>
+#include <CZ/Louvre/Protocols/wlr-output-management-unstable-v1.h>
 #include <CZ/Louvre/Protocols/WlrOutputManagement/RWlrOutputConfigurationHead.h>
 #include <CZ/Louvre/Protocols/WlrOutputManagement/RWlrOutputConfiguration.h>
 #include <CZ/Louvre/Protocols/WlrOutputManagement/RWlrOutputHead.h>

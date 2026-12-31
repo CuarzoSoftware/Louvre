@@ -1,7 +1,7 @@
 #ifndef LSURFACEPRIVATE_H
 #define LSURFACEPRIVATE_H
 
-#include <CZ/Louvre/Protocols/Viewporter/viewporter.h>
+#include <CZ/Louvre/Protocols/viewporter.h>
 #include <CZ/Louvre/Protocols/Viewporter/RViewport.h>
 #include <CZ/Louvre/Protocols/Wayland/RWlSurface.h>
 #include <CZ/Louvre/Private/LCompositorPrivate.h>

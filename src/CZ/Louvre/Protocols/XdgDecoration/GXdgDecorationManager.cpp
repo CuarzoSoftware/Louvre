@@ -1,6 +1,6 @@
 #include <CZ/Louvre/Protocols/XdgDecoration/RXdgToplevelDecoration.h>
 #include <CZ/Louvre/Protocols/XdgShell/RXdgSurface.h>
-#include <CZ/Louvre/Protocols/XdgDecoration/xdg-decoration-unstable-v1.h>
+#include <CZ/Louvre/Protocols/xdg-decoration-unstable-v1.h>
 #include <CZ/Louvre/Protocols/XdgDecoration/GXdgDecorationManager.h>
 #include <CZ/Louvre/Protocols/XdgShell/RXdgToplevel.h>
 #include <CZ/Louvre/Private/LSurfacePrivate.h>

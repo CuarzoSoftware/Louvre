@@ -1,4 +1,4 @@
-#include <CZ/Louvre/Protocols/GammaControl/wlr-gamma-control-unstable-v1.h>
+#include <CZ/Louvre/Protocols/wlr-gamma-control-unstable-v1.h>
 #include <CZ/Louvre/Protocols/GammaControl/GZwlrGammaControlManagerV1.h>
 #include <CZ/Louvre/Protocols/GammaControl/RZwlrGammaControlV1.h>
 #include <CZ/Louvre/Private/LClientPrivate.h>

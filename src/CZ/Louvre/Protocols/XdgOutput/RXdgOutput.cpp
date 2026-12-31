@@ -1,4 +1,4 @@
-#include <CZ/Louvre/Protocols/XdgOutput/xdg-output-unstable-v1.h>
+#include <CZ/Louvre/Protocols/xdg-output-unstable-v1.h>
 #include <CZ/Louvre/Protocols/XdgOutput/RXdgOutput.h>
 #include <CZ/Louvre/Protocols/Wayland/GOutput.h>
 #include <CZ/Louvre/Seat/LOutput.h>

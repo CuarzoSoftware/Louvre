@@ -1,4 +1,4 @@
-#include <CZ/Louvre/Protocols/XdgShell/xdg-shell.h>
+#include <CZ/Louvre/Protocols/xdg-shell.h>
 #include <CZ/Louvre/Protocols/XdgShell/RXdgPopup.h>
 #include <CZ/Louvre/Protocols/XdgShell/RXdgSurface.h>
 #include <CZ/Louvre/Protocols/XdgShell/RXdgPositioner.h>

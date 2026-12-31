@@ -1,4 +1,4 @@
-#include <CZ/Louvre/Protocols/RelativePointer/relative-pointer-unstable-v1.h>
+#include <CZ/Louvre/Protocols/relative-pointer-unstable-v1.h>
 #include <CZ/Louvre/Protocols/RelativePointer/GRelativePointerManager.h>
 #include <CZ/Louvre/Protocols/RelativePointer/RRelativePointer.h>
 #include <CZ/Louvre/Private/LClientPrivate.h>

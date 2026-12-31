@@ -1,6 +1,6 @@
 #include <CZ/Louvre/Protocols/XdgShell/RXdgSurface.h>
 #include <CZ/Louvre/Protocols/XdgShell/RXdgPopup.h>
-#include <CZ/Louvre/Protocols/XdgShell/xdg-shell.h>
+#include <CZ/Louvre/Protocols/xdg-shell.h>
 #include <CZ/Louvre/Private/LPopupRolePrivate.h>
 #include <CZ/Louvre/Private/LSurfacePrivate.h>
 #include <CZ/Louvre/Private/LPointerPrivate.h>

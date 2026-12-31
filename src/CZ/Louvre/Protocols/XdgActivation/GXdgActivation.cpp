@@ -1,5 +1,5 @@
 #include <CZ/Louvre/Protocols/XdgActivation/RXdgActivationToken.h>
-#include <CZ/Louvre/Protocols/XdgActivation/xdg-activation-v1.h>
+#include <CZ/Louvre/Protocols/xdg-activation-v1.h>
 #include <CZ/Louvre/Protocols/XdgActivation/GXdgActivation.h>
 #include <CZ/Louvre/Protocols/Wayland/RWlSurface.h>
 #include <CZ/Louvre/Manager/LActivationTokenManager.h>

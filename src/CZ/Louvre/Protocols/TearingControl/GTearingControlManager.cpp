@@ -1,4 +1,4 @@
-#include <CZ/Louvre/Protocols/TearingControl/tearing-control-v1.h>
+#include <CZ/Louvre/Protocols/tearing-control-v1.h>
 #include <CZ/Louvre/Protocols/TearingControl/GTearingControlManager.h>
 #include <CZ/Louvre/Protocols/TearingControl/RTearingControl.h>
 #include <CZ/Louvre/Protocols/Wayland/RWlSurface.h>

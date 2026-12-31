@@ -1,4 +1,4 @@
-#include <CZ/Louvre/Protocols/IdleNotify/ext-idle-notify-v1.h>
+#include <CZ/Louvre/Protocols/ext-idle-notify-v1.h>
 #include <CZ/Louvre/Protocols/IdleNotify/RIdleNotification.h>
 #include <CZ/Louvre/Protocols/IdleNotify/GIdleNotifier.h>
 #include <CZ/Louvre/Private/LClientPrivate.h>

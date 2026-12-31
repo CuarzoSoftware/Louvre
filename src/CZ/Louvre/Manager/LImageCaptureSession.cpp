@@ -2,7 +2,7 @@
 #include <CZ/Ream/RPainter.h>
 #include <CZ/Ream/RPass.h>
 #include <CZ/Louvre/Protocols/ImageCopyCapture/RImageCopyCaptureCursorSession.h>
-#include <CZ/Louvre/Protocols/ImageCopyCapture/ext-image-copy-capture-v1.h>
+#include <CZ/Louvre/Protocols/ext-image-copy-capture-v1.h>
 #include <CZ/Louvre/Protocols/ImageCopyCapture/RImageCopyCaptureSession.h>
 #include <CZ/Louvre/Protocols/ImageCopyCapture/RImageCopyCaptureFrame.h>
 #include <CZ/Louvre/Manager/LImageCaptureManager.h>

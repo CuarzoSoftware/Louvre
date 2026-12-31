@@ -1,5 +1,5 @@
 #include <CZ/Louvre/Protocols/DRMSyncObj/RDRMSyncObjTimeline.h>
-#include <CZ/Louvre/Protocols/DRMSyncObj/linux-drm-syncobj-v1.h>
+#include <CZ/Louvre/Protocols/linux-drm-syncobj-v1.h>
 #include <CZ/Core/Utils/CZVectorUtils.h>
 #include <CZ/Louvre/Roles/LToplevelRole.h>
 

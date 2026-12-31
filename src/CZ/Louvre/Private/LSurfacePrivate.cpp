@@ -1,12 +1,12 @@
 #include <CZ/Louvre/Seat/LSeat.h>
 #include <CZ/Louvre/Seat/LTextInput.h>
 #include <CZ/Louvre/Manager/LImageCaptureSession.h>
-#include <CZ/Louvre/Protocols/PresentationTime/presentation-time.h>
+#include <CZ/Louvre/Protocols/presentation-time.h>
 #include <CZ/Louvre/Protocols/PresentationTime/RPresentationFeedback.h>
 #include <CZ/Louvre/Protocols/SinglePixelBuffer/LSinglePixelBuffer.h>
 #include <CZ/Louvre/Protocols/FractionalScale/RFractionalScale.h>
 #include <CZ/Louvre/Protocols/TearingControl/RTearingControl.h>
-#include <CZ/Louvre/Protocols/DRMSyncObj/linux-drm-syncobj-v1.h>
+#include <CZ/Louvre/Protocols/linux-drm-syncobj-v1.h>
 #include <CZ/Louvre/Protocols/DRMSyncObj/RDRMSyncObjSurface.h>
 #include <CZ/Louvre/Protocols/LinuxDMABuf/LDMABuffer.h>
 #include <CZ/Louvre/Protocols/LinuxDMABuf/RZwpLinuxDmaBufFeedbackV1.h>

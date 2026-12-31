@@ -2,8 +2,8 @@
 #define LWAYLANDBACKEND_H
 
 #include <CZ/Louvre/Backends/LBackend.h>
-#include <CZ/Louvre/Backends/Wayland/xdg-shell-client.h>
-#include <CZ/Louvre/Backends/Wayland/xdg-decoration-unstable-v1-client.h>
+#include <CZ/Louvre/Protocols/xdg-shell-client.h>
+#include <CZ/Louvre/Protocols/xdg-decoration-unstable-v1-client.h>
 #include <CZ/Louvre/LLog.h>
 
 class CZ::LWaylandBackend : public LBackend

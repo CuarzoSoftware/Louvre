@@ -128,28 +128,12 @@ void LLayerRole::configureRequest()
 
     surface()->sendOutputEnterEvent(exclusiveOutput());
 
-    // The client-suggested size.
-    SkISize newSize { size() };
-
-    /*
-     * LExclusiveZone calculates the single edge the surface is anchored to.
-     * It can also return 0 if the anchor() flags do not contain any edges or if they contain all edges.
-     */
-    const CZBitset<CZEdge> edge { exclusiveZone().edge() };
-
     /*
      * If either the width or height of size() is 0, it indicates that the client expects the
      * compositor to assign it. In such cases, or if the surface is anchored to both opposite edges,
-     * all edges or no edge, we assign it the entire available space of its exclusive zone.
+     * all edges or no edge, suggestedSize() has the entire available space of its exclusive zone.
      * The client can choose a different size if desired. For more details see the LExclusiveZone doc.
      */
-
-    if (newSize.width() == 0 || edge == 0 || anchor().hasAll(CZEdgeLeft | CZEdgeRight))
-        newSize.fWidth = exclusiveZone().rect().width();
-
-    if (newSize.height() == 0 || edge == 0 || anchor().hasAll(CZEdgeTop | CZEdgeBottom))
-        newSize.fHeight = exclusiveZone().rect().height();
-
-    configureSize(newSize);
+    configureSize(suggestedSize());
 }
 //! [configureRequest]

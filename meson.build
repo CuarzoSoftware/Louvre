@@ -132,6 +132,9 @@ foreach p : protocols
     install_headers(hs, install_dir : join_paths(HEADERS_INSTALL_DIR, 'Protocols', p))
 endforeach
 
+# Their generated code: protocol_headers and protocol_sources
+subdir('src/CZ/Louvre/Protocols')
+
 # -------------- LIBRARY --------------
 
 deps = [
@@ -162,7 +165,7 @@ endif
 
 cz_louvre = library(
     'cz-louvre',
-    sources : run_command('find', 'src/CZ', '-type', 'f', '-name', '*[.cpp,.c]', check : false).stdout().strip().split('\n'),
+    sources : run_command('find', 'src/CZ', '-type', 'f', '-name', '*[.cpp,.c]', check : false).stdout().strip().split('\n') + protocol_headers + protocol_sources,
     include_directories : include_paths,
     dependencies : deps,
     cpp_args : louvre_args,
@@ -170,6 +173,7 @@ cz_louvre = library(
     install : true)
 
 cz_louvre_dep = declare_dependency(
+    sources : protocol_headers, # They must exist before what includes them is built
     dependencies: deps,
     include_directories : include_paths,
     link_with : cz_louvre)

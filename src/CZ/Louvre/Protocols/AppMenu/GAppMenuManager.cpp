@@ -1,4 +1,4 @@
-#include <CZ/Louvre/Protocols/AppMenu/appmenu.h>
+#include <CZ/Louvre/Protocols/appmenu.h>
 #include <CZ/Louvre/Protocols/AppMenu/GAppMenuManager.h>
 #include <CZ/Louvre/Protocols/AppMenu/RAppMenu.h>
 #include <CZ/Louvre/Protocols/Wayland/RWlSurface.h>

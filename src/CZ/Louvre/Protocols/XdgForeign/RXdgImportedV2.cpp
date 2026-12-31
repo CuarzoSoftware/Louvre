@@ -1,4 +1,4 @@
-#include <CZ/Louvre/Protocols/XdgForeign/xdg-foreign-unstable-v2.h>
+#include <CZ/Louvre/Protocols/xdg-foreign-unstable-v2.h>
 #include <CZ/Louvre/Protocols/XdgForeign/RXdgImportedV2.h>
 #include <CZ/Louvre/Protocols/XdgForeign/GXdgImporterV2.h>
 #include <CZ/Louvre/LClient.h>

@@ -1,4 +1,4 @@
-#include <CZ/Louvre/Protocols/ContentType/content-type-v1.h>
+#include <CZ/Louvre/Protocols/content-type-v1.h>
 #include <CZ/Louvre/Protocols/ContentType/GWpContentTypeManagerV1.h>
 #include <CZ/Louvre/Protocols/ContentType/RWpContentTypeV1.h>
 #include <CZ/Louvre/Protocols/Wayland/RWlSurface.h>

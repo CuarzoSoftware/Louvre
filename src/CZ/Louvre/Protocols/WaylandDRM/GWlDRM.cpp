@@ -1,4 +1,4 @@
-#include <CZ/Louvre/Protocols/WaylandDRM/wayland-drm.h>
+#include <CZ/Louvre/Protocols/wayland-drm.h>
 #include <CZ/Louvre/Protocols/WaylandDRM/GWlDRM.h>
 #include <CZ/Louvre/Protocols/LinuxDMABuf/LDMABuffer.h>
 #include <CZ/Louvre/Private/LClientPrivate.h>

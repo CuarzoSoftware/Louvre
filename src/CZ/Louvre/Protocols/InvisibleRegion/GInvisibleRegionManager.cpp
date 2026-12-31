@@ -1,6 +1,6 @@
 #include <CZ/Louvre/Protocols/InvisibleRegion/GInvisibleRegionManager.h>
 #include <CZ/Louvre/Protocols/InvisibleRegion/RInvisibleRegion.h>
-#include <CZ/Louvre/Protocols/InvisibleRegion/lvr-invisible-region.h>
+#include <CZ/Louvre/Protocols/lvr-invisible-region.h>
 #include <CZ/Louvre/Private/LSurfacePrivate.h>
 #include <CZ/Louvre/Private/LClientPrivate.h>
 #include <CZ/Louvre/LCompositor.h>

@@ -1,4 +1,4 @@
-#include <CZ/Louvre/Protocols/XdgForeign/xdg-foreign-unstable-v2.h>
+#include <CZ/Louvre/Protocols/xdg-foreign-unstable-v2.h>
 #include <CZ/Louvre/Protocols/XdgForeign/RXdgExportedV2.h>
 #include <CZ/Louvre/Protocols/XdgForeign/GXdgExporterV2.h>
 #include <CZ/Louvre/Roles/LToplevelRole.h>

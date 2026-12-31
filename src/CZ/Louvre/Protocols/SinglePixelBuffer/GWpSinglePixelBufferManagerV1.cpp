@@ -1,4 +1,4 @@
-#include <CZ/Louvre/Protocols/SinglePixelBuffer/single-pixel-buffer-v1.h>
+#include <CZ/Louvre/Protocols/single-pixel-buffer-v1.h>
 #include <CZ/Louvre/Protocols/SinglePixelBuffer/GWpSinglePixelBufferManagerV1.h>
 #include <CZ/Louvre/Protocols/SinglePixelBuffer/LSinglePixelBuffer.h>
 #include <CZ/Louvre/Private/LClientPrivate.h>

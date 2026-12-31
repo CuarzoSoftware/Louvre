@@ -1,4 +1,4 @@
-#include <CZ/Louvre/Protocols/InputMethod/input-method-unstable-v2.h>
+#include <CZ/Louvre/Protocols/input-method-unstable-v2.h>
 #include <CZ/Louvre/Protocols/InputMethod/GInputMethodManager.h>
 #include <CZ/Louvre/Protocols/InputMethod/RInputMethod.h>
 #include <CZ/Louvre/Protocols/InputMethod/RInputMethodKeyboardGrab.h>

@@ -6,12 +6,15 @@
 #include <CZ/Louvre/Protocols/XdgDecoration/RXdgToplevelDecoration.h>
 #include <CZ/Louvre/Protocols/XdgShell/RXdgSurface.h>
 #include <CZ/Louvre/Protocols/XdgShell/RXdgToplevel.h>
-#include <CZ/Louvre/Protocols/XdgShell/xdg-shell.h>
+#include <CZ/Louvre/Protocols/xdg-shell.h>
 #include <CZ/Louvre/Private/LSurfacePrivate.h>
 #include <CZ/Louvre/Private/LToplevelRolePrivate.h>
 #include <CZ/Louvre/Private/LSeatPrivate.h>
 #include <CZ/Louvre/Roles/LForeignToplevelController.h>
 #include <CZ/Louvre/LClient.h>
+#include <CZ/Louvre/Roles/LSubsurfaceRole.h>
+#include <CZ/Ream/RPainter.h>
+#include <CZ/Ream/RPass.h>
 #include <CZ/Louvre/Cursor/LCursor.h>
 
 using namespace CZ;
@@ -603,4 +606,44 @@ void LToplevelRole::applyState(State *pending) noexcept
 
     if (changesToNotify.has(WindowGeometryChanged))
         m_resizeSession.handleGeometryChange();
+}
+
+void LToplevelRole::drawCapture(RPass &pass, const SkRegion &region, SkVector scale, SkIPoint origin,
+                                const std::function<void(LSurface &surface, SkIPoint pos)> &before) const noexcept
+{
+    const std::function<void(LSurface &, SkIPoint)> draw = [&](LSurface &s, SkIPoint pos)
+    {
+        if (before)
+            before(s, pos);
+
+        for (auto *sub : s.subsurfacesBelow())
+            if (sub->surface()->mapped())
+                draw(*sub->surface(), pos + sub->localPos());
+
+        if (auto image { s.image() })
+        {
+            RDrawImageInfo info {};
+            info.image = image;
+            info.src = s.srcRect();
+            info.srcScale = s.scale();
+            info.srcTransform = s.bufferTransform();
+            info.dst = SkIRect::MakeLTRB(
+                SkScalarRoundToInt(pos.x() * scale.x()),
+                SkScalarRoundToInt(pos.y() * scale.y()),
+                SkScalarRoundToInt((pos.x() + s.size().width()) * scale.x()),
+                SkScalarRoundToInt((pos.y() + s.size().height()) * scale.y()));
+            info.minFilter = info.magFilter = RImageFilter::Linear;
+
+            // Asked for each time: before() may have used the pass's canvas
+            auto *painter { pass.getPainter() };
+            painter->setBlendMode(RBlendMode::SrcOver);
+            painter->drawImage(info, &region);
+        }
+
+        for (auto *sub : s.subsurfacesAbove())
+            if (sub->surface()->mapped())
+                draw(*sub->surface(), pos + sub->localPos());
+    };
+
+    draw(*surface(), origin);
 }

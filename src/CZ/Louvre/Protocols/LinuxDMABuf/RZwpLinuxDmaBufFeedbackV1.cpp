@@ -1,4 +1,4 @@
-#include <CZ/Louvre/Protocols/LinuxDMABuf/linux-dmabuf-v1.h>
+#include <CZ/Louvre/Protocols/linux-dmabuf-v1.h>
 #include <CZ/Louvre/Protocols/LinuxDMABuf/GZwpLinuxDmaBufV1.h>
 #include <CZ/Louvre/Protocols/LinuxDMABuf/RZwpLinuxDmaBufFeedbackV1.h>
 #include <CZ/Louvre/Private/LCompositorPrivate.h>

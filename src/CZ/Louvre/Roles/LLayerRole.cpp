@@ -1,4 +1,4 @@
-#include <CZ/Louvre/Protocols/LayerShell/wlr-layer-shell-unstable-v1.h>
+#include <CZ/Louvre/Protocols/wlr-layer-shell-unstable-v1.h>
 #include <CZ/Louvre/Private/LLayerRolePrivate.h>
 #include <CZ/Louvre/Private/LSurfacePrivate.h>
 #include <CZ/Louvre/Private/LSurfacePrivate.h>
@@ -31,6 +31,25 @@ LLayerRole::~LLayerRole() noexcept
 {
     validateDestructor();
     notifyDestruction();
+}
+
+SkISize LLayerRole::suggestedSize() const noexcept
+{
+    SkISize newSize { size() };
+
+    /*
+     * LExclusiveZone calculates the single edge the surface is anchored to.
+     * It can also return 0 if the anchor() flags do not contain any edges or if they contain all edges.
+     */
+    const CZBitset<CZEdge> edge { exclusiveZone().edge() };
+
+    if (newSize.width() == 0 || edge == 0 || anchor().hasAll(CZEdgeLeft | CZEdgeRight))
+        newSize.fWidth = exclusiveZone().rect().width();
+
+    if (newSize.height() == 0 || edge == 0 || anchor().hasAll(CZEdgeTop | CZEdgeBottom))
+        newSize.fHeight = exclusiveZone().rect().height();
+
+    return newSize;
 }
 
 void LLayerRole::configureSize(const SkISize &size) noexcept

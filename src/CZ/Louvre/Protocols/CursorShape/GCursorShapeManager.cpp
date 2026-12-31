@@ -1,4 +1,4 @@
-#include <CZ/Louvre/Protocols/CursorShape/cursor-shape-v1.h>
+#include <CZ/Louvre/Protocols/cursor-shape-v1.h>
 #include <CZ/Louvre/Protocols/CursorShape/GCursorShapeManager.h>
 #include <CZ/Louvre/Protocols/CursorShape/RCursorShapeDevice.h>
 #include <CZ/Louvre/Protocols/Tablet/RTabletTool.h>

@@ -1,5 +1,5 @@
 #include <CZ/Louvre/Protocols/ForeignToplevelList/RForeignToplevelHandle.h>
-#include <CZ/Louvre/Protocols/XdgShell/xdg-shell.h>
+#include <CZ/Louvre/Protocols/xdg-shell.h>
 #include <CZ/Louvre/Protocols/XdgShell/RXdgToplevel.h>
 #include <CZ/Louvre/Protocols/XdgShell/RXdgSurface.h>
 #include <CZ/Louvre/Protocols/Wayland/GOutput.h>

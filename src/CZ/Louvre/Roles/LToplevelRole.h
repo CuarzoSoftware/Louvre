@@ -11,8 +11,10 @@
 #include <CZ/Louvre/Roles/LToplevelMoveSession.h>
 #include <CZ/Louvre/Roles/LToplevelResizeSession.h>
 
+#include <CZ/Ream/Ream.h>
 #include <CZ/skia/core/SkRect.h>
 
+#include <functional>
 #include <list>
 #include <string>
 
@@ -951,6 +953,22 @@ public:
      * @snippet LToplevelRoleDefault.cpp imageCaptureFrameRequest
      */
     virtual void imageCaptureFrameRequest(LImageCaptureFrame *frame);
+
+    /**
+     * @brief Draws the toplevel's surface and its mapped subsurfaces, back to front.
+     *
+     * For imageCaptureFrameRequest(): what its default implementation draws, over what's in @p pass.
+     *
+     * @param pass   Where to draw, with RPassCap_Painter.
+     * @param region The part to draw, in the pass's coordinates.
+     * @param scale  From surface coordinates to the pass's.
+     * @param origin Where the surface's top left corner is, in surface coordinates (e.g. minus the
+     *               position of windowGeometry()).
+     * @param before Called before each surface (and its subsurfaces) is drawn, with its position in
+     *               surface coordinates: e.g. to draw a background blur. Can be empty.
+     */
+    void drawCapture(RPass &pass, const SkRegion &region, SkVector scale, SkIPoint origin,
+                     const std::function<void(LSurface &surface, SkIPoint pos)> &before = {}) const noexcept;
 
     /**
      * @brief Show window menu request.

@@ -1,4 +1,4 @@
-#include <CZ/Louvre/Protocols/BackgroundBlur/lvr-background-blur.h>
+#include <CZ/Louvre/Protocols/lvr-background-blur.h>
 #include <CZ/Louvre/Protocols/BackgroundBlur/GBackgroundBlurManager.h>
 #include <CZ/Louvre/Protocols/BackgroundBlur/RBackgroundBlur.h>
 #include <CZ/Louvre/Protocols/Wayland/RWlSurface.h>

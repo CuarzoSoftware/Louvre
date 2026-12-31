@@ -1,6 +1,6 @@
 #include <CZ/Louvre/Protocols/ForeignToplevelList/RForeignToplevelHandle.h>
 #include <CZ/Louvre/Protocols/ImageCaptureSource/GForeignToplevelImageCaptureSourceManager.h>
-#include <CZ/Louvre/Protocols/ImageCaptureSource/ext-image-capture-source-v1.h>
+#include <CZ/Louvre/Protocols/ext-image-capture-source-v1.h>
 #include <CZ/Louvre/Protocols/ImageCaptureSource/RImageCaptureSource.h>
 #include <CZ/Louvre/Private/LClientPrivate.h>
 #include <CZ/Louvre/LCompositor.h>

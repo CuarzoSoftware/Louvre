@@ -1,4 +1,4 @@
-#include <CZ/Louvre/Protocols/SystemBell/xdg-system-bell-v1.h>
+#include <CZ/Louvre/Protocols/xdg-system-bell-v1.h>
 #include <CZ/Louvre/Protocols/SystemBell/GXdgSystemBell.h>
 #include <CZ/Louvre/Protocols/Wayland/RWlSurface.h>
 #include <CZ/Louvre/LCompositor.h>

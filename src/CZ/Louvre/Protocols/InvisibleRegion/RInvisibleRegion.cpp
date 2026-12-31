@@ -1,5 +1,5 @@
 #include <CZ/Louvre/Protocols/InvisibleRegion/RInvisibleRegion.h>
-#include <CZ/Louvre/Protocols/InvisibleRegion/lvr-invisible-region.h>
+#include <CZ/Louvre/Protocols/lvr-invisible-region.h>
 #include <CZ/Louvre/Protocols/Wayland/RRegion.h>
 #include <CZ/Louvre/Private/LSurfacePrivate.h>
 

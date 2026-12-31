@@ -1,4 +1,4 @@
-#include <CZ/Louvre/Protocols/BackgroundEffect/ext-background-effect-v1.h>
+#include <CZ/Louvre/Protocols/ext-background-effect-v1.h>
 #include <CZ/Louvre/Protocols/BackgroundEffect/RBackgroundEffect.h>
 #include <CZ/Louvre/Protocols/Wayland/RWlSurface.h>
 #include <CZ/Louvre/Protocols/Wayland/RRegion.h>

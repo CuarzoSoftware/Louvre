@@ -1,4 +1,4 @@
-#include <CZ/Louvre/Protocols/XdgShell/xdg-shell.h>
+#include <CZ/Louvre/Protocols/xdg-shell.h>
 #include <CZ/Louvre/Protocols/XdgShell/RXdgPositioner.h>
 #include <CZ/Louvre/Protocols/XdgShell/GXdgWmBase.h>
 #include <CZ/Louvre/Roles/LPositioner.h>

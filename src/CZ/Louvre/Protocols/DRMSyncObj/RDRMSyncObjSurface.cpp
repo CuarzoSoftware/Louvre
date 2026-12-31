@@ -1,6 +1,6 @@
 #include <CZ/Louvre/Protocols/DRMSyncObj/RDRMSyncObjSurface.h>
 #include <CZ/Louvre/Protocols/DRMSyncObj/RDRMSyncObjTimeline.h>
-#include <CZ/Louvre/Protocols/DRMSyncObj/linux-drm-syncobj-v1.h>
+#include <CZ/Louvre/Protocols/linux-drm-syncobj-v1.h>
 #include <CZ/Louvre/Protocols/Wayland/RWlSurface.h>
 #include <CZ/Louvre/Private/LSurfacePrivate.h>
 #include <CZ/Core/Utils/CZVectorUtils.h>

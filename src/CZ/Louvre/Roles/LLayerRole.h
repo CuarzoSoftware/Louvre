@@ -219,6 +219,14 @@ public:
     void configureSize(const SkISize &size) noexcept;
 
     /**
+     * @brief The size to give to the surface: the one configureRequest() sends by default.
+     *
+     * It's the client's size(), with the available exclusiveZone() space for the components which are 0,
+     * those where both opposite edges are set in anchor(), and both if anchor() contains all edges or none.
+     */
+    SkISize suggestedSize() const noexcept;
+
+    /**
      * @brief Notify property changes
      *
      * Notifies when one or more properties change.

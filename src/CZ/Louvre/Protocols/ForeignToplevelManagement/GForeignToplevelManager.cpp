@@ -1,4 +1,4 @@
-#include <CZ/Louvre/Protocols/ForeignToplevelManagement/wlr-foreign-toplevel-management-unstable-v1.h>
+#include <CZ/Louvre/Protocols/wlr-foreign-toplevel-management-unstable-v1.h>
 #include <CZ/Louvre/Protocols/ForeignToplevelManagement/GForeignToplevelManager.h>
 #include <CZ/Louvre/Protocols/ForeignToplevelManagement/RForeignToplevelHandle.h>
 #include <CZ/Louvre/Private/LClientPrivate.h>

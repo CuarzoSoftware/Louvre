@@ -1,4 +1,4 @@
-#include <CZ/Louvre/Protocols/Tablet/tablet-v2.h>
+#include <CZ/Louvre/Protocols/tablet-v2.h>
 #include <CZ/Louvre/Protocols/Tablet/RTabletSeat.h>
 #include <CZ/Louvre/Protocols/Tablet/RTabletTool.h>
 #include <CZ/Louvre/Protocols/Tablet/RTablet.h>

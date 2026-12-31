@@ -1,5 +1,5 @@
 #include <CZ/Louvre/Seat/LTextInput.h>
-#include <CZ/Louvre/Protocols/SessionLock/ext-session-lock-v1.h>
+#include <CZ/Louvre/Protocols/ext-session-lock-v1.h>
 #include <CZ/Louvre/Protocols/SessionLock/GSessionLockManager.h>
 #include <CZ/Louvre/Protocols/SessionLock/RSessionLockSurface.h>
 #include <CZ/Louvre/Protocols/SessionLock/RSessionLock.h>

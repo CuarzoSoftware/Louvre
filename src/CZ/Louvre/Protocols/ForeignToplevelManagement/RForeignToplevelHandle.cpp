@@ -1,6 +1,6 @@
 #include <CZ/Louvre/Protocols/ForeignToplevelManagement/RForeignToplevelHandle.h>
 #include <CZ/Louvre/Protocols/ForeignToplevelManagement/GForeignToplevelManager.h>
-#include <CZ/Louvre/Protocols/ForeignToplevelManagement/wlr-foreign-toplevel-management-unstable-v1.h>
+#include <CZ/Louvre/Protocols/wlr-foreign-toplevel-management-unstable-v1.h>
 #include <CZ/Louvre/Protocols/Wayland/RWlSurface.h>
 #include <CZ/Louvre/Protocols/Wayland/GOutput.h>
 #include <CZ/Louvre/Private/LFactory.h>

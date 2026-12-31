@@ -1,4 +1,4 @@
-#include <CZ/Louvre/Protocols/LayerShell/wlr-layer-shell-unstable-v1.h>
+#include <CZ/Louvre/Protocols/wlr-layer-shell-unstable-v1.h>
 #include <CZ/Louvre/Protocols/LayerShell/GLayerShell.h>
 #include <CZ/Louvre/Protocols/LayerShell/RLayerSurface.h>
 #include <CZ/Louvre/Protocols/Wayland/RWlSurface.h>

@@ -1,4 +1,4 @@
-#include <CZ/Louvre/Protocols/VirtualKeyboard/virtual-keyboard-unstable-v1.h>
+#include <CZ/Louvre/Protocols/virtual-keyboard-unstable-v1.h>
 #include <CZ/Louvre/Protocols/VirtualKeyboard/GVirtualKeyboardManager.h>
 #include <CZ/Louvre/Protocols/VirtualKeyboard/RVirtualKeyboard.h>
 #include <CZ/Louvre/Private/LClientPrivate.h>

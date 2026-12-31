@@ -1,8 +1,6 @@
-#include <functional>
 #include <CZ/Ream/RPainter.h>
 #include <CZ/Ream/RPass.h>
 #include <CZ/Ream/RSurface.h>
-#include <CZ/Louvre/Roles/LSubsurfaceRole.h>
 #include <CZ/Louvre/Manager/LImageCaptureSession.h>
 #include <CZ/Louvre/Manager/LImageCaptureFrame.h>
 #include <CZ/Louvre/Roles/LToplevelRole.h>
@@ -432,7 +430,6 @@ void LToplevelRole::imageCaptureFrameRequest(LImageCaptureFrame *frame)
         painter->setBlendMode(RBlendMode::Src);
         painter->setColor(SK_ColorTRANSPARENT);
         painter->drawColor(region);
-        painter->setBlendMode(RBlendMode::SrcOver);
 
         /* Surface coordinates relative to the window geometry, to buffer pixels */
         const SkIPoint origin { -windowGeometry().x(), -windowGeometry().y() };
@@ -440,35 +437,8 @@ void LToplevelRole::imageCaptureFrameRequest(LImageCaptureFrame *frame)
         const SkScalar sx { SkScalar(frame->session().bufferSize().width()) / SkScalar(std::max(1, geometry.width())) };
         const SkScalar sy { SkScalar(frame->session().bufferSize().height()) / SkScalar(std::max(1, geometry.height())) };
 
-        /* Back to front: subsurfaces below, the surface, subsurfaces above */
-        const std::function<void(LSurface*, SkIPoint)> draw = [&](LSurface *s, SkIPoint pos)
-        {
-            for (auto *sub : s->subsurfacesBelow())
-                if (sub->surface()->mapped())
-                    draw(sub->surface(), pos + sub->localPos());
-
-            if (auto image { s->image() })
-            {
-                RDrawImageInfo info {};
-                info.image = image;
-                info.src = s->srcRect();
-                info.srcScale = s->scale();
-                info.srcTransform = s->bufferTransform();
-                info.dst = SkIRect::MakeLTRB(
-                    SkScalarRoundToInt(pos.x() * sx),
-                    SkScalarRoundToInt(pos.y() * sy),
-                    SkScalarRoundToInt((pos.x() + s->size().width()) * sx),
-                    SkScalarRoundToInt((pos.y() + s->size().height()) * sy));
-                info.minFilter = info.magFilter = RImageFilter::Linear;
-                painter->drawImage(info, &region);
-            }
-
-            for (auto *sub : s->subsurfacesAbove())
-                if (sub->surface()->mapped())
-                    draw(sub->surface(), pos + sub->localPos());
-        };
-
-        draw(surface(), origin);
+        /* The surface and its subsurfaces */
+        drawCapture(*pass, region, { sx, sy }, origin);
     }
 
     frame->ready();

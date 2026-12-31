@@ -1,7 +1,7 @@
 #ifndef LWAYLANDOUTPUT_H
 #define LWAYLANDOUTPUT_H
 
-#include <CZ/Louvre/Backends/Wayland/xdg-shell-client.h>
+#include <CZ/Louvre/Protocols/xdg-shell-client.h>
 #include <CZ/Ream/WL/RWLSwapchain.h>
 #include <CZ/Louvre/Backends/LBackendOutput.h>
 #include <atomic>

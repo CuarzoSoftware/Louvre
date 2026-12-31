@@ -1,4 +1,4 @@
-#include <CZ/Louvre/Protocols/PrivateHandle/lvr-private-handle.h>
+#include <CZ/Louvre/Protocols/lvr-private-handle.h>
 #include <CZ/Louvre/Protocols/PrivateHandle/GPrivateHandleManager.h>
 #include <CZ/Louvre/Private/LClientPrivate.h>
 #include <CZ/Louvre/LCompositor.h>

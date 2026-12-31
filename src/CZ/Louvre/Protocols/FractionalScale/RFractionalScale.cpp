@@ -1,4 +1,4 @@
-#include <CZ/Louvre/Protocols/FractionalScale/fractional-scale-v1.h>
+#include <CZ/Louvre/Protocols/fractional-scale-v1.h>
 #include <CZ/Louvre/Protocols/FractionalScale/RFractionalScale.h>
 #include <CZ/Louvre/Protocols/Wayland/RWlSurface.h>
 #include <CZ/Louvre/Private/LSurfacePrivate.h>
