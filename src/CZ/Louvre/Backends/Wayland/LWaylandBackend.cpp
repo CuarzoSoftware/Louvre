@@ -99,7 +99,10 @@ static const wl_pointer_listener pointerLis
     .axis_stop = {},
     .axis_discrete = {},
     .axis_value120 = {},
-    .axis_relative_direction = {}
+    .axis_relative_direction = {},
+#ifdef WL_POINTER_WARP_SINCE_VERSION // Not in older versions of Wayland
+    .warp = {},
+#endif
 };
 
 static const wl_keyboard_listener keyboardLis
