@@ -2,7 +2,7 @@
 
 ### Instant Messaging
 
-For direct communication, join us on [Matrix: #louvre-wayland](https://matrix.to/#/#louvre-wayland:matrix.org).
+For direct communication, join the room on [Matrix: \#louvre-wayland](https://matrix.to/#/#louvre-wayland:matrix.org).
 
 ### Bugs
 

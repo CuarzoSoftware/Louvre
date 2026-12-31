@@ -6,27 +6,25 @@
     <img src="https://img.shields.io/badge/license-LGPLv2.1-blue.svg" alt="Louvre is released under the LGPLv2.1 license." />
   </a>
   <a href="https://github.com/CuarzoSoftware/Louvre">
-    <img src="https://img.shields.io/badge/version-3.0.0-brightgreen" alt="Current Louvre version." />
+    <img src="https://img.shields.io/badge/version-3.0.0--alpha-brightgreen" alt="Current Louvre version." />
   </a>
 </p>
+
+> ⚠️ **Breaking API changes may happen until v3.0.0 is released.**
 
 > This project is part of the [Cuarzo Framework](https://cuarzosoftware.github.io/CuarzoSoftware/). Follow the instructions there to build and install it.
 
 Louvre is a C++ library for building Wayland compositors. It uses the Factory Method pattern to provide default implementations for all major functionality and protocols, which you can gradually override.
 This approach lets you see results from day one, potentially easing the learning curve while still giving you full control to create a unique, custom compositor.
 
-> Check the releases section for stable versions. The web documentation corresponds to the latest release.
-
 <img src="https://lh3.googleusercontent.com/pw/AIL4fc9VCmbRMl7f4ibvQqDrWpmLkXJ9W3MHHWKKE7g5oKcYSIrOut0mQEb1sDoblm9h35zUXk5zhwOwlWnM-soCtjeznhmA7yfRNqo-5a3PdwNYapM1vn4=w2400"/>
 
 ## Links
 
-- [📖 C++ API Documentation](https://cuarzosoftware.github.io/Louvre/annotated.html)
-- [🎓 Tutorial](https://cuarzosoftware.github.io/Louvre/tutorial_tmp.html)
-- [🕹️ Examples](https://cuarzosoftware.github.io/Louvre/examples_page.html)
-- [📦 Downloads](https://cuarzosoftware.github.io/Louvre/downloads_page.html)
-- [⚙️ Environment](https://cuarzosoftware.github.io/Louvre/environment_page.html)
-- [💬 Contact](https://cuarzosoftware.github.io/Louvre/contact_page.html)
+- [📖 C++ API Documentation](https://cuarzosoftware.github.io/Cuarzo/group__module__louvre.html)
+- [🎓 Tutorial: Build a Wayland Compositor](https://cuarzosoftware.github.io/Cuarzo/tutorial_page.html)
+- [📦 Downloads](https://github.com/CuarzoSoftware/Cuarzo/blob/main/PACKAGES.md)
+- [⚙️ Environment Variables](https://cuarzosoftware.github.io/Cuarzo/environment_page.html)
 - [🌟 Projects Using Louvre](https://github.com/CuarzoSoftware/Louvre/blob/gallery/README.md)
 - [🎞️ Watch Video Demo](https://youtu.be/k-DuNyF1XDg?si=qvxwRTe_OIUMDudi)
 
@@ -78,11 +76,14 @@ This approach lets you see results from day one, potentially easing the learning
 - zwlr_layer_shell_v1
 - zwlr_output_manager_v1
 - zwp_idle_inhibit_manager_v1
+- zwp_input_method_v2
 - zwp_linux_dmabuf_v1
 - zwp_pointer_constraints_v1
 - zwp_pointer_gestures_v1
 - zwp_relative_pointer_v1
 - zwp_tablet_v2
+- zwp_text_input_v3
+- zwp_virtual_keyboard_v1
 - zxdg_decoration_manager_v1
 - zxdg_output_v1
 
