@@ -757,7 +757,16 @@ void LSurface::LSurfacePrivate::handleCommit() noexcept
 
     if (!cached.empty() || pending.lockCount != 0)
     {
-        cached.emplace_back(std::shared_ptr<Uncommitted>(new Uncommitted(pending)));
+        // These belong to this commit only: moved instead of copied, or they'd pile up in pending
+        // (and be copied again and again by every commit cached later)
+        auto frames { std::move(pending.frames.resources) };
+        auto feedback { std::move(pending.presentationFeedbackRes) };
+        pending.frames.resources.clear();
+        pending.presentationFeedbackRes.clear();
+
+        auto &state { cached.emplace_back(std::make_shared<Uncommitted>(pending)) };
+        state->frames.resources = std::move(frames);
+        state->presentationFeedbackRes = std::move(feedback);
         clearUncommitted(pending);
         pending.lockCount = 0;
         pending.changesToNotify = 0;
